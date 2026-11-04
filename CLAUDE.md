@@ -242,6 +242,14 @@ aparelho e um grupo "Para revisar" com os erros. Para a carta explicar cada cara
 
 As datas dos dias são **calculadas automaticamente** a partir de `startDate` somando as noites.
 
+### Aba de hanzi (`hanzi: true`) — opcional
+Cria a aba 🀄 **Hanzi**: dicionário com 9.574 caracteres (pinyin, som, significado, decomposição, traços),
+laboratório de combinar caracteres em palavras do HSK e jogos com revisão espaçada. O progresso fica no aparelho.
+- A base não entra no HTML: `render` copia `lib/hanzi-data.json` para `hanzi.json`, ao lado da página.
+  Ao publicar, copie também esse arquivo para `docs/`.
+- HSK 1 a 3 têm português completo, em `lib/hanzi-pt.json`; o resto cai no inglês. Para ampliar, edite esse
+  arquivo e rode `node lib/hanzi-build.mjs <pasta>` (as fontes estão descritas no topo do script).
+
 ## 3. Gere o HTML (e o KML)
 ```bash
 node lib/render.mjs trip.json my-trip.html

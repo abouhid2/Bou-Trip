@@ -715,12 +715,150 @@
   }
   .sheet-ico { font-size: 18px; }
 
+
+  /* ---------- Hanzi tab ---------- */
+  body[data-view="hanzi"] .rail, body[data-view="hanzi"] .legend, body[data-view="hanzi"] .dec-bar { display: none; }
+  .panel[data-tab="hanzi"] { max-width: 640px; margin: 0 auto; }
+  #hanzi {
+    --hz-right: #12855b; --hz-wrong: #cf3f3f;
+    --hz-font: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", var(--font);
+  }
+  :root[data-theme="dark"] #hanzi { --hz-right: #3ccf97; --hz-wrong: #ff8080; }
+  #hanzi [lang="zh-CN"] { font-family: var(--hz-font); }
+  .hz-load { padding: var(--sp-6) 0; text-align: center; color: var(--text-2); font-size: 14px; }
+  .hz-load .hz-retry { margin-top: var(--sp-4); }
+  .hz-retry[hidden], .hz-app[hidden], .hz-load[hidden], .hz-pane[hidden] { display: none; }
+
+  .hz-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-1); margin-bottom: var(--sp-3); }
+  .hz-stat { display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; }
+  .hz-stat b { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--text); }
+  .hz-stat span { font-size: 11px; line-height: 1.2; color: var(--text-2); }
+
+  .hz-views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; margin-bottom: var(--sp-4); border-radius: var(--r-md); background: var(--surface-2); }
+  .hz-view { -webkit-appearance: none; appearance: none; font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-2); cursor: pointer; }
+  .hz-view[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+  .hz-search { width: 100%; min-height: var(--tap); padding: 0 var(--sp-3); margin-bottom: var(--sp-3); font: inherit; font-size: 16px; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); }
+  .hz-chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 calc(-1 * var(--sp-4)) var(--sp-3); padding: 2px var(--sp-4); scrollbar-width: none; }
+  .hz-chips::-webkit-scrollbar { display: none; }
+  .hz-chip { -webkit-appearance: none; appearance: none; flex: none; font: inherit; font-size: 13px; font-weight: 600; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-full); background: var(--surface); color: var(--text-2); cursor: pointer; }
+  .hz-chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .hz-count, .hz-empty { font-size: 13px; color: var(--text-2); margin-bottom: var(--sp-2); }
+  .hz-h { font-size: 13px; font-weight: 700; color: var(--text-2); margin: var(--sp-4) 0 var(--sp-2); }
+
+  .hz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; }
+  .hz-tile { -webkit-appearance: none; appearance: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2) 2px; font: inherit; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); cursor: pointer; }
+  .hz-tile.is-learning { border-color: var(--accent); }
+  .hz-tile.is-known { border-color: var(--star); background: var(--accent-soft); }
+  .hz-tile-ch { font-size: 26px; line-height: 1.2; }
+  .hz-tile-py { font-size: 11.5px; color: var(--text-2); }
+  .hz-more { display: block; margin: var(--sp-4) auto 0; }
+
+  .hz-word { -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-2) var(--sp-3); margin-bottom: 6px; font: inherit; text-align: left; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); cursor: pointer; }
+  .hz-word.is-found { border-color: var(--accent); }
+  .hz-word-w { flex: none; font-size: 20px; }
+  .hz-word-info { display: flex; flex-direction: column; min-width: 0; }
+  .hz-word-py { font-size: 12.5px; color: var(--text-2); }
+  .hz-word-tr { font-size: 13.5px; line-height: 1.35; color: var(--text-2); }
+
+  .hz-sheet { width: min(560px, 100%); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0 var(--sp-4) max(var(--sp-5), env(safe-area-inset-bottom)); border: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--bg); color: var(--text); overflow-y: auto; }
+  .hz-sheet::backdrop { background: rgba(10, 10, 18, .45); }
+  @media (min-width: 620px) { .hz-sheet { margin: auto; border-radius: var(--r-lg); } }
+  .hz-sheet-bar { position: sticky; top: 0; z-index: 2; display: flex; gap: var(--sp-2); padding: var(--sp-3) 0 var(--sp-2); background: var(--bg); }
+  .hz-sheet-x { margin-left: auto; }
+  .hz-sheet-body { text-align: center; }
+  .hz-sheet-body .hz-block { text-align: left; }
+  .hz-strokes { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+  .hz-stage { display: flex; align-items: center; justify-content: center; width: 168px; height: 168px; font-size: 118px; line-height: 1; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); touch-action: none; }
+  .hz-stroke-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2); }
+  .hz-stroke-acts .say-btn, .hz-word-head .say-btn { margin: 0; }
+  .hz-stroke-note { font-size: 12.5px; color: var(--text-2); }
+  .hz-stroke-note:empty { display: none; }
+  .hz-big-py { margin-top: var(--sp-2); font-size: 21px; color: var(--text-2); }
+  .hz-big-tr { margin-top: 2px; font-size: 17px; font-weight: 700; line-height: 1.35; }
+  .hz-big-w { font-size: 52px; line-height: 1.2; }
+  .hz-word-head { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); }
+  .hz-tag { display: inline-block; margin-top: var(--sp-2); padding: 2px var(--sp-2); font-size: 12px; font-weight: 700; color: var(--text-2); border-radius: var(--r-full); background: var(--surface-2); }
+  .hz-sheet-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
+  .hz-hint { font-size: 13.5px; line-height: 1.45; color: var(--text-2); margin-bottom: var(--sp-2); }
+  .hz-parts { display: flex; flex-direction: column; gap: 6px; }
+  .hz-part { -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: var(--sp-2); width: 100%; padding: 6px var(--sp-3); font: inherit; font-size: 13px; text-align: left; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text-2); cursor: pointer; }
+  .hz-part b { flex: none; font-size: 20px; font-weight: 500; color: var(--text); }
+
+  .hz-bench { display: flex; justify-content: center; gap: var(--sp-2); min-height: 68px; margin: var(--sp-2) 0; }
+  .hz-slot { -webkit-appearance: none; appearance: none; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; font: inherit; font-size: 32px; color: var(--muted); border: 2px dashed var(--border-strong); border-radius: var(--r-md); background: none; }
+  .hz-slot.is-full { color: var(--text); border: 2px solid var(--accent); background: var(--accent-soft); }
+  .hz-status { text-align: center; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: var(--sp-2); }
+  .hz-msg { text-align: center; font-size: 13px; line-height: 1.4; margin-bottom: var(--sp-2); }
+  .hz-msg.is-no { color: var(--hz-wrong); }
+  .hz-msg.is-go { color: var(--accent); }
+  .hz-found { -webkit-appearance: none; appearance: none; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; padding: var(--sp-3); margin-bottom: var(--sp-3); font: inherit; color: var(--text); border: 1px solid var(--hz-right); border-radius: var(--r-md); background: var(--surface); cursor: pointer; animation: hz-pop var(--dur) var(--ease); }
+  .hz-found-tag { font-size: 12px; font-weight: 700; color: var(--hz-right); }
+  .hz-found-w { font-size: 34px; line-height: 1.25; }
+  .hz-found-py { font-size: 14px; color: var(--text-2); }
+  .hz-found-tr { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .hz-tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); margin-top: var(--sp-2); }
+  .hz-piece { -webkit-appearance: none; appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 68px; padding: var(--sp-1); font: inherit; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-sm); cursor: pointer; }
+  .hz-piece:disabled { opacity: .3; cursor: default; }
+  .hz-piece-ch { font-size: 28px; line-height: 1.2; }
+  .hz-piece-py { font-size: 11.5px; color: var(--text-2); }
+  .hz-piece.is-hint { border-color: var(--star); box-shadow: 0 0 0 2px var(--star); }
+  .hz-piece.is-wrong { border-color: var(--hz-wrong); animation: hz-shake 320ms var(--ease); }
+  .hz-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
+  .hz-collection { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .hz-game-card { -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-3); margin-bottom: var(--sp-2); font: inherit; text-align: left; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
+  .hz-game-card:disabled { opacity: .6; cursor: default; }
+  .hz-game-ico { flex: none; font-size: 24px; }
+  .hz-game-txt { display: flex; flex-direction: column; gap: 1px; }
+  .hz-game-txt b { font-size: 15px; }
+  .hz-game-txt span { font-size: 13px; line-height: 1.35; color: var(--text-2); }
+  .hz-game-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
+  .hz-game-pos { font-size: 13px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: pre; }
+  .hz-prog { margin-bottom: var(--sp-3); }
+  .hz-q-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 132px; padding: var(--sp-4); text-align: center; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .hz-q-card .say-btn { margin: var(--sp-2) 0 0; }
+  .hz-q-tag { font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+  .hz-q-han { font-size: 72px; line-height: 1.15; }
+  .hz-q-han-sm { font-size: 36px; line-height: 1.2; }
+  .hz-q-py { font-size: 18px; color: var(--text-2); }
+  .hz-q-tr { font-size: 18px; font-weight: 700; line-height: 1.35; }
+  .say-btn.hz-say-big { width: 72px; height: 72px; font-size: 30px; }
+  .hz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-3); }
+  .hz-choice { -webkit-appearance: none; appearance: none; min-height: 64px; padding: var(--sp-2); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
+  .hz-choices-pinyin .hz-choice { font-size: 18px; font-weight: 500; }
+  .hz-choices-char .hz-choice, .hz-choices-sound .hz-choice { font-size: 36px; font-weight: 400; }
+  .hz-choice.is-right { color: var(--hz-right); border: 2px solid var(--hz-right); }
+  .hz-choice.is-wrong { color: var(--hz-wrong); border: 2px solid var(--hz-wrong); }
+  .hz-choice.is-right::before { content: "✓ "; }
+  .hz-choice.is-wrong::before { content: "✕ "; }
+  .hz-q-reveal { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-3); margin-top: var(--sp-3); text-align: center; border-radius: var(--r-md); background: var(--surface-2); }
+  .st-btn.hz-go { display: block; flex: none; width: 100%; max-width: none; min-height: var(--tap); margin-top: var(--sp-3); }
+  .hz-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+  .hz-pair-col { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .hz-pair { -webkit-appearance: none; appearance: none; flex: 1; min-height: 64px; padding: var(--sp-2); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
+  .hz-pair.is-han { font-size: 30px; font-weight: 400; }
+  .hz-pair.is-sel { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .hz-pair.is-wrong { border: 2px solid var(--hz-wrong); animation: hz-shake 320ms var(--ease); }
+  .hz-pair.is-done { opacity: .25; cursor: default; }
+  .is-shake { animation: hz-shake 320ms var(--ease); }
+  .hz-end { padding: var(--sp-6) 0 var(--sp-3); text-align: center; }
+  .hz-end-score { font-size: 28px; font-weight: 800; }
+  .hz-end-sub { font-size: 14px; color: var(--text-2); }
+  .hz-end-menu { display: block; margin: var(--sp-3) auto 0; }
+  .hz-credits { margin-top: var(--sp-6); font-size: 11.5px; line-height: 1.5; color: var(--text-2); }
+  @keyframes hz-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  @keyframes hz-pop { from { opacity: 0; transform: scale(.96); } }
+  @media (prefers-reduced-motion: reduce) { .hz-found, .hz-piece.is-wrong, .hz-pair.is-wrong, .is-shake { animation: none; } }
+  @media print { .panel[data-tab="hanzi"] { display: none !important; } }
+
+
   @media (max-width: 619px) {
     /* No celular as abas viram a barra de baixo: alcance do polegar, e sem o
        carrossel de 8 abas que escondia metade delas. */
     .tabs { display: none; }
     body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-    body[data-view="today"] .header, body[data-view="study"] .header { display: none; }
+    body[data-view="today"] .header, body[data-view="study"] .header, body[data-view="hanzi"] .header { display: none; }
     .ln-full { display: none; }
     .ln-short { display: inline; }
     .bnav {
@@ -1071,6 +1209,7 @@
     <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="map">🗺️ <span data-l="en">Map</span><span data-l="pt">Mapa</span></button>
     <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="phrases">💬 <span data-l="en">Phrases</span><span data-l="pt">Frases</span></button>
     <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="study">🎓 <span data-l="en">Study</span><span data-l="pt">Estudar</span></button>
+    <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="hanzi">🀄 <span data-l="en">Hanzi</span><span data-l="pt">Hanzi</span></button>
   </div>
 
   <div class="panel active" role="tabpanel" data-tab="today">
@@ -4712,21 +4851,41 @@ Em Hunan quase tudo leva pimenta: peça 不辣 antes de escolher. Um 🌶️ no 
   </div>
   </div>
 
+  <div class="panel" role="tabpanel" data-tab="hanzi">
+    <div id="hanzi" data-say-lang="zh-CN" data-src="hanzi.json?v=dd01f03356">
+    <div class="hz-load" role="status">
+      <p class="hz-load-msg"><span data-l="en">Loading the characters…</span><span data-l="pt">Carregando os caracteres…</span></p>
+      <button class="st-btn hz-retry" type="button" hidden><span data-l="en">Try again</span><span data-l="pt">Tentar de novo</span></button>
+    </div>
+    <div class="hz-app" hidden>
+      <div class="hz-stats"></div>
+      <div class="hz-views" role="group" aria-label="Seção de hanzi">
+        <button class="hz-view" type="button" data-hzgo="dict" aria-pressed="true"><span data-l="en">Characters</span><span data-l="pt">Caracteres</span></button><button class="hz-view" type="button" data-hzgo="lab" aria-pressed="false"><span data-l="en">Combine</span><span data-l="pt">Combinar</span></button><button class="hz-view" type="button" data-hzgo="play" aria-pressed="false"><span data-l="en">Play</span><span data-l="pt">Jogar</span></button>
+      </div>
+      <section class="hz-pane" data-hzpane="dict"></section>
+      <section class="hz-pane" data-hzpane="lab" hidden></section>
+      <section class="hz-pane" data-hzpane="play" hidden></section>
+      <p class="hz-credits"><span data-l="en">Data: Make Me a Hanzi (LGPL), complete-hsk-vocabulary (MIT), CC-CEDICT (CC BY-SA). Strokes: Hanzi Writer.</span><span data-l="pt">Dados: Make Me a Hanzi (LGPL), complete-hsk-vocabulary (MIT), CC-CEDICT (CC BY-SA). Traços: Hanzi Writer. Sem tradução revisada, o significado aparece em inglês.</span></p>
+    </div>
+    <dialog class="hz-sheet" aria-label="Hanzi"></dialog>
+  </div>
+  </div>
+
   <div class="footer"><span data-l="en">Built with Bou-Trip · WGS-84 coords (Google Maps is offset in China)</span><span data-l="pt">Feito com Bou-Trip · coords WGS-84 (o Google Maps é deslocado na China)</span></div>
 
 </div>
 <nav class="bnav" aria-label="Navegação principal">
     <button class="bn" type="button" data-go="today"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15" r="1.8" fill="currentColor"/></svg></span><span class="bn-lbl"><span data-l="en">Today</span><span data-l="pt">Hoje</span></span></button><button class="bn" type="button" data-go="roteiro"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span class="bn-lbl"><span data-l="en">Itinerary</span><span data-l="pt">Roteiro</span></span></button><button class="bn" type="button" data-go="map"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="bn-lbl"><span data-l="en">Map</span><span data-l="pt">Mapa</span></span></button>
-    <button class="bn" type="button" id="bnMore" data-more="buy cal trans places stays food phrases study"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg></span><span class="bn-lbl"><span data-l="en">More</span><span data-l="pt">Mais</span></span></button>
+    <button class="bn" type="button" id="bnMore" data-more="buy cal trans places stays food phrases study hanzi"><span class="bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg></span><span class="bn-lbl"><span data-l="en">More</span><span data-l="pt">Mais</span></span></button>
   </nav>
   <dialog class="sheet" id="moresheet">
-    <div class="sheet-grid"><button class="sheet-btn" type="button" data-go="buy"><span class="sheet-ico" aria-hidden="true">🎟️</span><span data-l="en">To buy</span><span data-l="pt">Comprar</span></button><button class="sheet-btn" type="button" data-go="cal"><span class="sheet-ico" aria-hidden="true">📅</span><span data-l="en">Calendar</span><span data-l="pt">Calendário</span></button><button class="sheet-btn" type="button" data-go="trans"><span class="sheet-ico" aria-hidden="true">🚆</span><span data-l="en">Transport</span><span data-l="pt">Transportes</span></button><button class="sheet-btn" type="button" data-go="places"><span class="sheet-ico" aria-hidden="true">📍</span><span data-l="en">Places</span><span data-l="pt">Lugares</span></button><button class="sheet-btn" type="button" data-go="stays"><span class="sheet-ico" aria-hidden="true">🛏️</span><span data-l="en">Lodging</span><span data-l="pt">Hospedagem</span></button><button class="sheet-btn" type="button" data-go="food"><span class="sheet-ico" aria-hidden="true">🍽️</span><span data-l="en">Food</span><span data-l="pt">Restaurantes</span></button><button class="sheet-btn" type="button" data-go="phrases"><span class="sheet-ico" aria-hidden="true">💬</span><span data-l="en">Phrases</span><span data-l="pt">Frases</span></button><button class="sheet-btn" type="button" data-go="study"><span class="sheet-ico" aria-hidden="true">🎓</span><span data-l="en">Study</span><span data-l="pt">Estudar</span></button></div>
+    <div class="sheet-grid"><button class="sheet-btn" type="button" data-go="buy"><span class="sheet-ico" aria-hidden="true">🎟️</span><span data-l="en">To buy</span><span data-l="pt">Comprar</span></button><button class="sheet-btn" type="button" data-go="cal"><span class="sheet-ico" aria-hidden="true">📅</span><span data-l="en">Calendar</span><span data-l="pt">Calendário</span></button><button class="sheet-btn" type="button" data-go="trans"><span class="sheet-ico" aria-hidden="true">🚆</span><span data-l="en">Transport</span><span data-l="pt">Transportes</span></button><button class="sheet-btn" type="button" data-go="places"><span class="sheet-ico" aria-hidden="true">📍</span><span data-l="en">Places</span><span data-l="pt">Lugares</span></button><button class="sheet-btn" type="button" data-go="stays"><span class="sheet-ico" aria-hidden="true">🛏️</span><span data-l="en">Lodging</span><span data-l="pt">Hospedagem</span></button><button class="sheet-btn" type="button" data-go="food"><span class="sheet-ico" aria-hidden="true">🍽️</span><span data-l="en">Food</span><span data-l="pt">Restaurantes</span></button><button class="sheet-btn" type="button" data-go="phrases"><span class="sheet-ico" aria-hidden="true">💬</span><span data-l="en">Phrases</span><span data-l="pt">Frases</span></button><button class="sheet-btn" type="button" data-go="study"><span class="sheet-ico" aria-hidden="true">🎓</span><span data-l="en">Study</span><span data-l="pt">Estudar</span></button><button class="sheet-btn" type="button" data-go="hanzi"><span class="sheet-ico" aria-hidden="true">🀄</span><span data-l="en">Hanzi</span><span data-l="pt">Hanzi</span></button></div>
   </dialog>
 <script>
 var TRIP_MARKERS = [{"kind":"station","lat":31.1427,"lon":121.8041,"map":"https://www.openstreetmap.org/?mlat=31.1427&mlon=121.8041#map=16/31.1427/121.8041","name":"Shanghai Pudong PVG 上海浦东国际机场","idx":1,"days":["2026-10-12","2026-10-14","2026-10-11","2026-10-31"],"city":{"en":"Shanghai (arrival)","pt":"Shanghai (chegada)"},"color":"#0d9488","icon":"🚕","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.236418,"lon":121.4663129,"map":"https://www.openstreetmap.org/?mlat=31.236418&mlon=121.4663129#map=16/31.236418/121.4663129","name":{"en":"Xiaolongbao at Jia Jia Tang Bao","pt":"Xiaolongbao no Jia Jia Tang Bao"},"idx":1,"days":["2026-10-12"],"city":{"en":"Shanghai (arrival)","pt":"Shanghai (chegada)"},"color":"#0d9488","url":null,"tickets":null,"address":"127 Huanghe Road, Huangpu District · 上海市黄浦区黄河路127号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.23876,"lon":121.47901,"map":"https://www.openstreetmap.org/?mlat=31.23876&mlon=121.47901#map=16/31.23876/121.47901","name":{"en":"Cold-weather layers at Uniqlo, Nanjing Road","pt":"Roupa de frio na Uniqlo, Nanjing Road"},"idx":1,"days":["2026-10-12"],"city":{"en":"Shanghai (arrival)","pt":"Shanghai (chegada)"},"color":"#0d9488","url":null,"tickets":null,"address":"Nanjing Road Pedestrian Street, Huangpu District · 上海市黄浦区南京路步行街","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2293228,"lon":121.487021,"map":"https://www.openstreetmap.org/?mlat=31.2293228&mlon=121.487021#map=16/31.2293228/121.487021","name":{"en":"Nanshi Old Town and Yuyuan Bazaar","pt":"Nanshi Old Town e Bazar Yuyuan"},"idx":1,"days":["2026-10-12","2026-10-30"],"city":{"en":"Shanghai (arrival)","pt":"Shanghai (chegada)"},"color":"#0d9488","url":null,"tickets":null,"address":"Yuyuan Old Street, Huangpu District · 上海市黄浦区豫园老街","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2353356,"lon":121.487632,"map":"https://www.openstreetmap.org/?mlat=31.2353356&mlon=121.487632#map=16/31.2353356/121.487632","name":{"en":"The Bund, walked north","pt":"The Bund, caminhando para o norte"},"idx":1,"days":["2026-10-12","2026-10-30"],"city":{"en":"Shanghai (arrival)","pt":"Shanghai (chegada)"},"color":"#0d9488","url":null,"tickets":null,"address":"Zhongshan East 1st Road, Huangpu District · 上海市黄浦区中山东一路","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2453073,"lon":121.4857442,"map":"https://www.openstreetmap.org/?mlat=31.2453073&mlon=121.4857442#map=16/31.2453073/121.4857442","name":{"en":"Waibaidu Bridge and Bund Source","pt":"Waibaidu Bridge e Bund Source"},"idx":1,"days":["2026-10-12"],"city":{"en":"Shanghai (arrival)","pt":"Shanghai (chegada)"},"color":"#0d9488","url":null,"tickets":null,"address":"Waibaidu Bridge, Huangpu District · 上海市黄浦区外白渡桥","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.0573825,"lon":121.7166359,"map":"https://www.openstreetmap.org/?mlat=31.0573825&mlon=121.7166359#map=16/31.0573825/121.7166359","name":{"en":"Safari bus through the drive-through area","pt":"Onibus safari pela area de carro"},"idx":1,"days":["2026-10-13"],"city":{"en":"Shanghai (arrival)","pt":"Shanghai (chegada)"},"color":"#0d9488","url":null,"tickets":null,"address":"178 Nanliu Road, Nanhui, Pudong New Area · 上海市浦东新区南六公路178号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.1427,"lon":121.8041,"map":"https://www.openstreetmap.org/?mlat=31.1427&mlon=121.8041#map=16/31.1427/121.8041","name":{"en":"Hotel to Shanghai Pudong airport (PVG)","pt":"Hotel ate o aeroporto de Shanghai Pudong (PVG)"},"idx":2,"days":["2026-10-14"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":null,"address":"Shanghai Pudong International Airport · 上海浦东国际机场","ch":null,"opt":null,"sk":null},{"kind":"station","lat":31.2304,"lon":121.4737,"map":"https://www.openstreetmap.org/?mlat=31.2304&mlon=121.4737#map=16/31.2304/121.4737","name":"Hotel, central Shanghai 上海市中心","idx":2,"days":["2026-10-14"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","icon":"✈️","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.103,"lon":110.4416,"map":"https://www.openstreetmap.org/?mlat=29.103&mlon=110.4416#map=16/29.103/110.4416","name":{"en":"Flight Shanghai PVG to Zhangjiajie DYG","pt":"Voo Shanghai PVG ate Zhangjiajie DYG"},"idx":2,"days":["2026-10-14"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":null,"address":"Zhangjiajie Hehua DYG · 张家界荷花国际机场","ch":null,"opt":null,"sk":null},{"kind":"station","lat":29.103,"lon":110.4416,"map":"https://www.openstreetmap.org/?mlat=29.103&mlon=110.4416#map=16/29.103/110.4416","name":"Zhangjiajie Hehua DYG 张家界荷花国际机场","idx":2,"days":["2026-10-14"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","icon":"✈️","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.3543,"lon":110.5306,"map":"https://www.openstreetmap.org/?mlat=29.3543&mlon=110.5306#map=16/29.3543/110.5306","name":{"en":"Wulingyuan gate (East Gate) at 08:00, start of your slot, then eco-bus to the elevator","pt":"Portão de Wulingyuan (East Gate) às 08:00, começo do seu horário, depois ônibus ecológico até o elevador"},"idx":2,"days":["2026-10-15"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":"https://www.trip.com/travel-guide/attraction/zhangjiajie/zhangjiajie-national-forest-park-10559092","address":"Wulingyuan East Gate, Jundi Road, Wulingyuan District · 武陵源风景名胜区游客服务中心（东门），张家界市武陵源区军邸路","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.3512,"lon":110.4612,"map":"https://www.openstreetmap.org/?mlat=29.3512&mlon=110.4612#map=16/29.3512/110.4612","name":{"en":"Bailong Elevator","pt":"Elevador Bailong"},"idx":2,"days":["2026-10-15"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":null,"address":"Wulingyuan District, Zhangjiajie · 湖南省张家界市武陵源区 百龙天梯","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.3475,"lon":110.4332,"map":"https://www.openstreetmap.org/?mlat=29.3475&mlon=110.4332#map=16/29.3475/110.4332","name":{"en":"Yuanjiajie and First Bridge Under Heaven","pt":"Yuanjiajie e a Primeira Ponte sob o Ceu"},"idx":2,"days":["2026-10-15"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":"http://www.hnzjj.com/index.php/Ticket/list/44.html","tickets":null,"address":"Wulingyuan District, Zhangjiajie · 湖南省张家界市武陵源区 袁家界 天下第一桥","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.3941,"lon":110.4948,"map":"https://www.openstreetmap.org/?mlat=29.3941&mlon=110.4948#map=16/29.3941/110.4948","name":{"en":"Tianzi Mountain","pt":"Montanha Tianzi"},"idx":2,"days":["2026-10-15"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":null,"address":"Wulingyuan District, Zhangjiajie · 湖南省张家界市武陵源区 天子山","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.4119,"lon":110.6937,"map":"https://www.openstreetmap.org/?mlat=29.4119&mlon=110.6937#map=16/29.4119/110.6937","name":{"en":"Wulingyuan to Zhangjiajie Grand Canyon","pt":"Wulingyuan ate o Grand Canyon de Zhangjiajie"},"idx":2,"days":["2026-10-16"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":null,"address":"Zhangjiajie Grand Canyon, Sanguansi, Cili County · 湖南省张家界市慈利县三官寺乡 张家界大峡谷","ch":null,"opt":null,"sk":null},{"kind":"station","lat":29.3455,"lon":110.5486,"map":"https://www.openstreetmap.org/?mlat=29.3455&mlon=110.5486#map=16/29.3455/110.5486","name":"Wulingyuan 武陵源","idx":2,"days":["2026-10-16","2026-10-18"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","icon":"🚕","address":null,"ch":null,"opt":null,"sk":null},{"kind":"station","lat":29.4119,"lon":110.6937,"map":"https://www.openstreetmap.org/?mlat=29.4119&mlon=110.6937#map=16/29.4119/110.6937","name":"Zhangjiajie Grand Canyon 张家界大峡谷","idx":2,"days":["2026-10-16"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","icon":"🚕","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.399,"lon":110.698,"map":"https://www.openstreetmap.org/?mlat=29.399&mlon=110.698#map=16/29.399/110.698","name":{"en":"Grand Canyon Glass Bridge","pt":"Ponte de Vidro do Grand Canyon"},"idx":2,"days":["2026-10-16"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":"~CNY 130-160, timed slot, book days ahead · ~CNY 130-160, horario marcado, reserve dias antes","address":"Zhangjiajie Grand Canyon Glass Bridge, Cili County · 湖南省张家界市慈利县 张家界大峡谷玻璃桥","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.368,"lon":110.6147,"map":"https://www.openstreetmap.org/?mlat=29.368&mlon=110.6147#map=16/29.368/110.6147","name":{"en":"Grand Canyon to Yellow Dragon Cave","pt":"Grand Canyon ate a Caverna do Dragao Amarelo"},"idx":2,"days":["2026-10-16"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":null,"address":"Huanglong Rd, Suoxiyu, Wulingyuan District · 湖南省张家界市武陵源区索溪峪黄龙路","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.3472,"lon":110.5524,"map":"https://www.openstreetmap.org/?mlat=29.3472&mlon=110.5524#map=16/29.3472/110.5524","name":{"en":"Xibu Street at night (溪布街)","pt":"Xibu Street à noite (溪布街)"},"idx":2,"days":["2026-10-16"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":"https://www.zhangjiajieguide.com/attractions/zhangjiajie-niche-attraction/xibu-street.html","tickets":null,"address":"Xibu Street, Suoxiyu, Wulingyuan District · 张家界市武陵源区索溪峪 溪布街","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.1141,"lon":110.4783,"map":"https://www.openstreetmap.org/?mlat=29.1141&mlon=110.4783#map=16/29.1141/110.4783","name":{"en":"Tianmen Mountain Cableway","pt":"Teleferico do Tianmen Shan"},"idx":2,"days":["2026-10-17"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":"https://www.chinadiscovery.com/hunan/zhangjiajie/tianmen-mountain/guide-to-tickets.html","address":"Guanli Road, Yongding District, Zhangjiajie · 湖南省张家界市永定区官黎路 天门山索道下站","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.0499,"lon":110.4789,"map":"https://www.openstreetmap.org/?mlat=29.0499&mlon=110.4789#map=16/29.0499/110.4789","name":{"en":"Glass Skywalks (Guigu and Coiling Dragon)","pt":"Trilhas de vidro (Guigu e Coiling Dragon)"},"idx":2,"days":["2026-10-17"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":null,"address":"Tianmen Mountain summit, Yongding District · 湖南省张家界市永定区 天门山鬼谷栈道/盘龙崖玻璃栈道","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.1476,"lon":110.4508,"map":"https://www.openstreetmap.org/?mlat=29.1476&mlon=110.4508#map=16/29.1476/110.4508","name":{"en":"72 Qilou (72奇楼) at dusk, dinner as the lights come on","pt":"72 Qilou (72奇楼) no fim da tarde, jantar com as luzes acendendo"},"idx":2,"days":["2026-10-17"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":"#e11d48","url":null,"tickets":null,"address":"Wulingshan Avenue, Yongding District, Zhangjiajie · 湖南省张家界市永定区武陵山大道 72奇楼","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.3257585,"lon":110.5469203,"map":"https://www.openstreetmap.org/?mlat=29.3257585&mlon=110.5469203#map=16/29.3257585/110.5469203","name":{"en":"Baofeng Lake","pt":"Lago Baofeng (宝峰湖)"},"idx":3,"days":["2026-10-18"],"city":{"en":"Furong","pt":"Furong"},"color":"#059669","url":null,"tickets":null,"address":"Baofeng Road, Wulingyuan District · 湖南省张家界市武陵源区宝峰路","ch":null,"opt":null,"sk":null},{"kind":"station","lat":29.1714,"lon":110.4577,"map":"https://www.openstreetmap.org/?mlat=29.1714&mlon=110.4577#map=16/29.1714/110.4577","name":"Zhangjiajie West 张家界西站","idx":3,"days":["2026-10-18"],"city":{"en":"Furong","pt":"Furong"},"color":"#059669","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"station","lat":28.773,"lon":109.982,"map":"https://www.openstreetmap.org/?mlat=28.773&mlon=109.982#map=16/28.773/109.982","name":"Furongzhen 芙蓉镇站","idx":3,"days":["2026-10-18"],"city":{"en":"Furong","pt":"Furong"},"color":"#059669","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":28.7451,"lon":109.9398,"map":"https://www.openstreetmap.org/?mlat=28.7451&mlon=109.9398#map=16/28.7451/109.9398","name":{"en":"Furong Waterfall and the passage behind it","pt":"Cachoeira de Furong e a passagem por tras dela"},"idx":3,"days":["2026-10-18"],"city":{"en":"Furong","pt":"Furong"},"color":"#059669","url":null,"tickets":null,"address":"Furong Waterfall, Furong Town, Yongshun County · 芙蓉镇大瀑布，永顺县芙蓉镇","ch":null,"opt":null,"sk":null},{"kind":"place","lat":28.7453,"lon":109.9417,"map":"https://www.openstreetmap.org/?mlat=28.7453&mlon=109.9417#map=16/28.7453/109.9417","name":{"en":"Lights-on at Tuwang Bridge","pt":"Acendimento das luzes na Ponte Tuwang"},"idx":3,"days":["2026-10-18"],"city":{"en":"Furong","pt":"Furong"},"color":"#059669","url":null,"tickets":null,"address":"Tuwang Bridge, Furong Town · 土王桥，芙蓉镇","ch":null,"opt":null,"sk":null},{"kind":"place","lat":28.7453,"lon":109.9417,"map":"https://www.openstreetmap.org/?mlat=28.7453&mlon=109.9417#map=16/28.7453/109.9417","name":{"en":"Furong before the buses, then check out","pt":"Furong antes dos onibus, depois check-out"},"idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":"Wuli Stone Slab Street, Furong Town · 五里石板街，芙蓉镇","ch":"furong-guilin","opt":"0 1","sk":null},{"kind":"place","lat":28.7731,"lon":109.9819,"map":"https://www.openstreetmap.org/?mlat=28.7731&mlon=109.9819#map=16/28.7731/109.9819","name":{"en":"Furong village to Furongzhen station by taxi","pt":"Vila de Furong ate a estacao de Furongzhen de taxi"},"idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":"Furongzhen Railway Station, X041, Yongshun County · 芙蓉镇站，X041，永顺县","ch":"furong-guilin","opt":"0 1","sk":null},{"kind":"station","lat":28.773,"lon":109.982,"map":"https://www.openstreetmap.org/?mlat=28.773&mlon=109.982#map=16/28.773/109.982","name":"Furongzhen 芙蓉镇站","idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"🚆","address":null,"ch":"furong-guilin","opt":"0","sk":null},{"kind":"station","lat":28.1499,"lon":113.0597,"map":"https://www.openstreetmap.org/?mlat=28.1499&mlon=113.0597#map=16/28.1499/113.0597","name":"Changsha South 长沙南站","idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"🚆","address":null,"ch":"furong-guilin","opt":"0","sk":null},{"kind":"station","lat":25.3318,"lon":110.2976,"map":"https://www.openstreetmap.org/?mlat=25.3318&mlon=110.2976#map=16/25.3318/110.2976","name":"Guilin North 桂林北站","idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"🚆","address":null,"ch":"furong-guilin","opt":"0","sk":null},{"kind":"station","lat":28.773,"lon":109.982,"map":"https://www.openstreetmap.org/?mlat=28.773&mlon=109.982#map=16/28.773/109.982","name":"Furongzhen 芙蓉镇站","idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"🚆","address":null,"ch":"furong-guilin","opt":"1","sk":null},{"kind":"station","lat":27.5145,"lon":109.9891,"map":"https://www.openstreetmap.org/?mlat=27.5145&mlon=109.9891#map=16/27.5145/109.9891","name":"Huaihua South 怀化南站","idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"🚆","address":null,"ch":"furong-guilin","opt":"1","sk":null},{"kind":"station","lat":25.3318,"lon":110.2976,"map":"https://www.openstreetmap.org/?mlat=25.3318&mlon=110.2976#map=16/25.3318/110.2976","name":"Guilin North 桂林北站","idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"🚆","address":null,"ch":"furong-guilin","opt":"1","sk":null},{"kind":"station","lat":25.3318,"lon":110.2976,"map":"https://www.openstreetmap.org/?mlat=25.3318&mlon=110.2976#map=16/25.3318/110.2976","name":"Guilin North 桂林北站","idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"station","lat":24.772,"lon":110.489,"map":"https://www.openstreetmap.org/?mlat=24.772&mlon=110.489#map=16/24.772/110.489","name":"Yangshuo 阳朔","idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.772,"lon":110.489,"map":"https://www.openstreetmap.org/?mlat=24.772&mlon=110.489#map=16/24.772/110.489","name":{"en":"Check in at Muyunli, three nights, one base","pt":"Check-in na Muyunli, tres noites, uma base so"},"idx":4,"days":["2026-10-19"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.7781732,"lon":110.4904614,"map":"https://www.openstreetmap.org/?mlat=24.7781732&mlon=110.4904614#map=16/24.7781732/110.4904614","name":{"en":"West Street and beer fish","pt":"West Street e peixe na cerveja"},"idx":4,"days":["2026-10-19","2026-10-21"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.9258,"lon":110.479,"map":"https://www.openstreetmap.org/?mlat=24.9258&mlon=110.479#map=16/24.9258/110.479","name":{"en":"Sunrise at Xianggong Hill (相公山)","pt":"Nascer do sol no Xianggong Shan (相公山)"},"idx":4,"days":["2026-10-20"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":"Xianggong Hill, Xingping, Yangshuo County · 广西桂林市阳朔县兴坪镇 相公山","ch":null,"opt":null,"sk":"2026-10-20:sunrise-at-xianggong-hill"},{"kind":"station","lat":24.9176001,"lon":110.5340329,"map":"https://www.openstreetmap.org/?mlat=24.9176001&mlon=110.5340329#map=16/24.9176001/110.5340329","name":"Xingping 兴坪","idx":4,"days":["2026-10-20"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"🚕","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.9251035,"lon":110.5166399,"map":"https://www.openstreetmap.org/?mlat=24.9251035&mlon=110.5166399#map=16/24.9251035/110.5166399","name":{"en":"The 20-yuan note view at Yellow Cloth Shoal","pt":"A vista da nota de 20 yuan em Huangbu"},"idx":4,"days":["2026-10-20"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.9189334,"lon":110.5218451,"map":"https://www.openstreetmap.org/?mlat=24.9189334&mlon=110.5218451#map=16/24.9189334/110.5218451","name":{"en":"Laozhai Hill","pt":"Monte Laozhai"},"idx":4,"days":["2026-10-20"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":"2026-10-20:laozhai-hill"},{"kind":"place","lat":24.9386814,"lon":110.4898269,"map":"https://www.openstreetmap.org/?mlat=24.9386814&mlon=110.4898269#map=16/24.9386814/110.4898269","name":{"en":"Bamboo raft, Yangdi to Nine Horses to Xingping","pt":"Balsa de bambu, Yangdi ate Nove Cavalos ate Xingping"},"idx":4,"days":["2026-10-20"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.7699694,"lon":110.5035926,"map":"https://www.openstreetmap.org/?mlat=24.7699694&mlon=110.5035926#map=16/24.7699694/110.5035926","name":{"en":"Impression Liu Sanjie, Zhang Yimou on the river itself","pt":"Impression Liu Sanjie, Zhang Yimou sobre o proprio rio"},"idx":4,"days":["2026-10-20"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.783666,"lon":110.4225923,"map":"https://www.openstreetmap.org/?mlat=24.783666&mlon=110.4225923#map=16/24.783666/110.4225923","name":{"en":"Yulong River bamboo raft, first thing","pt":"Balsa de bambu no rio Yulong, logo cedo"},"idx":4,"days":["2026-10-21"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.7381472,"lon":110.4877677,"map":"https://www.openstreetmap.org/?mlat=24.7381472&mlon=110.4877677#map=16/24.7381472/110.4877677","name":{"en":"Cycle the Yulong valley from Gongnong Bridge","pt":"Pedalar o vale do Yulong desde a Ponte Gongnong"},"idx":4,"days":["2026-10-21"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.7369853,"lon":110.486052,"map":"https://www.openstreetmap.org/?mlat=24.7369853&mlon=110.486052#map=16/24.7369853/110.486052","name":{"en":"Ten-Mile Gallery, by bike","pt":"Galeria de Dez Milhas, de bicicleta"},"idx":4,"days":["2026-10-21"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.7245479,"lon":110.4723972,"map":"https://www.openstreetmap.org/?mlat=24.7245479&mlon=110.4723972#map=16/24.7245479/110.4723972","name":{"en":"Moon Hill, the arch","pt":"Monte da Lua, o arco"},"idx":4,"days":["2026-10-21"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":24.7809551,"lon":110.4909192,"map":"https://www.openstreetmap.org/?mlat=24.7809551&mlon=110.4909192#map=16/24.7809551/110.4909192","name":{"en":"Slow morning walk in the Yangshuo countryside","pt":"Caminhada lenta pelo campo de Yangshuo"},"idx":4,"days":["2026-10-22"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":"Yangshuo countryside, Yangshuo County · 桂林市阳朔县乡间","ch":null,"opt":null,"sk":null},{"kind":"place","lat":25.2816,"lon":110.2945,"map":"https://www.openstreetmap.org/?mlat=25.2816&mlon=110.2945#map=16/25.2816/110.2945","name":{"en":"Yangshuo to Guilin city by car","pt":"Yangshuo ate a cidade de Guilin de carro"},"idx":4,"days":["2026-10-22"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":"Downtown Guilin, Xiufeng District · 桂林市秀峰区市中心","ch":null,"opt":null,"sk":null},{"kind":"station","lat":24.7809551,"lon":110.4909192,"map":"https://www.openstreetmap.org/?mlat=24.7809551&mlon=110.4909192#map=16/24.7809551/110.4909192","name":"Yangshuo town 阳朔镇","idx":4,"days":["2026-10-22"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"✈️","address":null,"ch":null,"opt":null,"sk":null},{"kind":"station","lat":25.2816,"lon":110.2945,"map":"https://www.openstreetmap.org/?mlat=25.2816&mlon=110.2945#map=16/25.2816/110.2945","name":"Downtown Guilin 桂林市中心","idx":4,"days":["2026-10-22"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"✈️","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":25.2701,"lon":110.2915,"map":"https://www.openstreetmap.org/?mlat=25.2701&mlon=110.2915#map=16/25.2701/110.2915","name":{"en":"Elephant Trunk Hill and Water-Moon Cave","pt":"Morro da Tromba de Elefante e a Gruta Agua-Lua"},"idx":4,"days":["2026-10-22"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":"~CNY 55-70 per person · ~CNY 55-70 por pessoa","address":"Elephant Trunk Hill, Binjiang Road, Xiangshan District, Guilin · 桂林市象山区滨江路象鼻山","ch":null,"opt":null,"sk":null},{"kind":"place","lat":25.2744,"lon":110.2904,"map":"https://www.openstreetmap.org/?mlat=25.2744&mlon=110.2904#map=16/25.2744/110.2904","name":{"en":"Sun and Moon Pagodas on Shan Lake, early dinner","pt":"Pagodes do Sol e da Lua no lago Shan, jantar cedo"},"idx":4,"days":["2026-10-22"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":"Shan Lake, Xiangshan District, Guilin · 广西桂林市象山区 杉湖 日月双塔","ch":null,"opt":null,"sk":null},{"kind":"place","lat":25.2181,"lon":110.039,"map":"https://www.openstreetmap.org/?mlat=25.2181&mlon=110.039#map=16/25.2181/110.039","name":{"en":"Guilin city to Guilin airport (KWL)","pt":"Cidade de Guilin ate o aeroporto de Guilin (KWL)"},"idx":4,"days":["2026-10-22"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":"Guilin Liangjiang International Airport · 桂林两江国际机场","ch":null,"opt":null,"sk":null},{"kind":"station","lat":25.2181,"lon":110.039,"map":"https://www.openstreetmap.org/?mlat=25.2181&mlon=110.039#map=16/25.2181/110.039","name":"Guilin Liangjiang KWL 桂林两江国际机场","idx":4,"days":["2026-10-22"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"✈️","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.5098,"lon":116.4105,"map":"https://www.openstreetmap.org/?mlat=39.5098&mlon=116.4105#map=16/39.5098/116.4105","name":{"en":"Flight Guilin KWL to Beijing","pt":"Voo Guilin KWL ate Pequim"},"idx":4,"days":["2026-10-22","2026-10-23"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","url":null,"tickets":null,"address":"Beijing Daxing PKX · 北京大兴国际机场","ch":null,"opt":null,"sk":null},{"kind":"station","lat":39.5098,"lon":116.4105,"map":"https://www.openstreetmap.org/?mlat=39.5098&mlon=116.4105#map=16/39.5098/116.4105","name":"Beijing Daxing PKX 北京大兴国际机场","idx":4,"days":["2026-10-22","2026-10-23"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":"#d97706","icon":"✈️","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.9121168,"lon":116.3915912,"map":"https://www.openstreetmap.org/?mlat=39.9121168&mlon=116.3915912#map=16/39.9121168/116.3915912","name":{"en":"To the Meridian Gate, the south entrance","pt":"Ate o Meridian Gate, a entrada sul"},"idx":5,"days":["2026-10-23"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"Meridian Gate, Dongcheng District · 北京市东城区午门","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.9174311,"lon":116.3907817,"map":"https://www.openstreetmap.org/?mlat=39.9174311&mlon=116.3907817#map=16/39.9174311/116.3907817","name":{"en":"The Forbidden City, Meridian Gate to Shenwumen","pt":"A Cidade Proibida, do Meridian Gate ao Shenwumen"},"idx":5,"days":["2026-10-23"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":"https://www.dpm.org.cn/","tickets":"https://ticket.dpm.org.cn/","address":"4 Jingshan Front Street, Dongcheng District · 北京市东城区景山前街4号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.9244589,"lon":116.3903973,"map":"https://www.openstreetmap.org/?mlat=39.9244589&mlon=116.3903973#map=16/39.9244589/116.3903973","name":{"en":"Jingshan Park, the view from the hill","pt":"Jingshan Park, a vista do alto"},"idx":5,"days":["2026-10-23"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"44 Jingshan West Street, Xicheng District · 北京市西城区景山西街44号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.941,"lon":116.3906,"map":"https://www.openstreetmap.org/?mlat=39.941&mlon=116.3906#map=16/39.941/116.3906","name":{"en":"Drum Tower and Bell Tower","pt":"Drum Tower e Bell Tower"},"idx":5,"days":["2026-10-23"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"No. 9 Zhonglouwan Linzi Hutong, Dongcheng District · 东城区钟楼湾临字9号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.8937,"lon":116.3919,"map":"https://www.openstreetmap.org/?mlat=39.8937&mlon=116.3919#map=16/39.8937/116.3919","name":{"en":"Qianmen Street and Dashilan","pt":"Rua Qianmen e Dashilan"},"idx":5,"days":["2026-10-23"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"Qianmen Street, Dongcheng · 北京市东城区前门大街","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.8945,"lon":116.3902,"map":"https://www.openstreetmap.org/?mlat=39.8945&mlon=116.3902#map=16/39.8945/116.3902","name":{"en":"Dashilan lane, west off Qianmen","pt":"Beco Dashilan, a oeste da Qianmen"},"idx":5,"days":["2026-10-23"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"Dashilan Street, Xicheng · 北京市西城区大栅栏街","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.88222,"lon":116.40639,"map":"https://www.openstreetmap.org/?mlat=39.88222&mlon=116.40639#map=16/39.88222/116.40639","name":{"en":"Temple of Heaven","pt":"Templo do Ceu"},"idx":5,"days":["2026-10-23"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":"https://english.beijing.gov.cn/specials/ticketing/parks/202407/t20240719_3753312.html","tickets":null,"address":"No. 1 Tiantan East Road, Dongcheng District · 东城区天坛东路甲1号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":40.4319,"lon":116.5704,"map":"https://www.openstreetmap.org/?mlat=40.4319&mlon=116.5704#map=16/40.4319/116.5704","name":{"en":"Gate, shuttle and chairlift up to Tower 6","pt":"Portao, shuttle e chairlift ate a torre 6"},"idx":5,"days":["2026-10-24"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":"https://en.mutianyugreatwall.com","tickets":"https://en.mutianyugreatwall.com/reservation-center/tickets","address":"Mutianyu Village, Bohai Town, Huairou District · 怀柔区渤海镇慕田峪村","ch":"beijing-wall","opt":"0","sk":null},{"kind":"place","lat":39.9998,"lon":116.2755,"map":"https://www.openstreetmap.org/?mlat=39.9998&mlon=116.2755#map=16/39.9998/116.2755","name":{"en":"Summer Palace","pt":"Palacio de Verao"},"idx":5,"days":["2026-10-24"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":"https://english.beijing.gov.cn/specials/parktours/guidevisitors/summerpalace/","tickets":"https://www.travelchinaguide.com/summer-palace-tickets-booking.htm","address":"No. 19 Xinjiangongmen Road, Haidian District · 海淀区新建宫门路19号","ch":"beijing-wall","opt":"0","sk":null},{"kind":"place","lat":39.94,"lon":116.383,"map":"https://www.openstreetmap.org/?mlat=39.94&mlon=116.383#map=16/39.94/116.383","name":{"en":"Shichahai and Houhai at sunset","pt":"Shichahai e Houhai no por do sol"},"idx":5,"days":["2026-10-24"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"Shichahai, Xicheng District · 西城区什刹海","ch":"beijing-wall","opt":"0","sk":null},{"kind":"place","lat":40.676644,"lon":117.232864,"map":"https://www.openstreetmap.org/?mlat=40.676644&mlon=117.232864#map=16/40.676644/117.232864","name":{"en":"Jinshanling: empty, but no toboggan","pt":"Jinshanling: vazia, mas sem toboggan"},"idx":5,"days":["2026-10-24"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"HuaLouGou Village, Bakeshiying Town, Luanping County, Hebei · 河北省滦平县巴克什营镇花楼沟村 金山岭长城","ch":"beijing-wall","opt":"1","sk":null},{"kind":"place","lat":39.94,"lon":116.383,"map":"https://www.openstreetmap.org/?mlat=39.94&mlon=116.383#map=16/39.94/116.383","name":{"en":"Dinner around the lakes","pt":"Jantar em volta dos lagos"},"idx":5,"days":["2026-10-24"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"Shichahai, Xicheng District · 西城区什刹海","ch":null,"opt":null,"sk":null},{"kind":"station","lat":39.9481,"lon":116.3533,"map":"https://www.openstreetmap.org/?mlat=39.9481&mlon=116.3533#map=16/39.9481/116.3533","name":"Beijing North 北京北站","idx":5,"days":["2026-10-25"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"station","lat":40.0206,"lon":113.1583,"map":"https://www.openstreetmap.org/?mlat=40.0206&mlon=113.1583#map=16/40.0206/113.1583","name":"Datong South 大同南站","idx":5,"days":["2026-10-25"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.6672,"lon":113.6997,"map":"https://www.openstreetmap.org/?mlat=39.6672&mlon=113.6997#map=16/39.6672/113.6997","name":{"en":"Hanging Temple (Xuankong Si)","pt":"Mosteiro Suspenso (Xuankong Si)"},"idx":5,"days":["2026-10-25"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"Hunyuan County, Datong, Shanxi · 山西省大同市浑源县 悬空寺","ch":"datong-shape","opt":"0 2","sk":null},{"kind":"place","lat":40.1097,"lon":113.1225,"map":"https://www.openstreetmap.org/?mlat=40.1097&mlon=113.1225#map=16/40.1097/113.1225","name":{"en":"Yungang Grottoes","pt":"Grutas de Yungang"},"idx":5,"days":["2026-10-25"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#7c3aed","url":null,"tickets":null,"address":"Yungang Grottoes, Cheng District, Datong, Shanxi · 山西省大同市城区 云冈石窟","ch":"datong-shape","opt":"0 1","sk":null},{"kind":"station","lat":39.8635,"lon":116.3726,"map":"https://www.openstreetmap.org/?mlat=39.8635&mlon=116.3726#map=16/39.8635/116.3726","name":"Beijing South 北京南站","idx":6,"days":["2026-10-26"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"station","lat":31.3318,"lon":120.6063,"map":"https://www.openstreetmap.org/?mlat=31.3318&mlon=120.6063#map=16/31.3318/120.6063","name":"Suzhou 苏州站","idx":6,"days":["2026-10-26"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.3263526,"lon":120.6247123,"map":"https://www.openstreetmap.org/?mlat=31.3263526&mlon=120.6247123#map=16/31.3263526/120.6247123","name":{"en":"Humble Administrator's Garden","pt":"Jardim do Administrador Humilde"},"idx":6,"days":["2026-10-26","2026-10-28"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"178 Dongbei Street, Gusu District · 苏州市姑苏区东北街178号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.3149294,"lon":120.6296912,"map":"https://www.openstreetmap.org/?mlat=31.3149294&mlon=120.6296912#map=16/31.3149294/120.6296912","name":{"en":"Pingjiang Road at dusk, and dinner","pt":"Rua Pingjiang no fim da tarde, e jantar"},"idx":6,"days":["2026-10-26","2026-10-28"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"Pingjiang Road, Gusu District · 苏州市姑苏区平江路","ch":null,"opt":null,"sk":null},{"kind":"station","lat":31.2515,"lon":121.4511,"map":"https://www.openstreetmap.org/?mlat=31.2515&mlon=121.4511#map=16/31.2515/121.4511","name":"Shanghai 上海站","idx":6,"days":["2026-10-26"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2376841,"lon":121.4753016,"map":"https://www.openstreetmap.org/?mlat=31.2376841&mlon=121.4753016#map=16/31.2376841/121.4753016","name":{"en":"Nanjing Road at night","pt":"Nanjing Road à noite"},"idx":6,"days":["2026-10-26"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"Nanjing East Road, Huangpu District · 上海市黄浦区南京东路步行街","ch":null,"opt":null,"sk":"2026-10-26:nanjing-road-at-night"},{"kind":"station","lat":31.196,"lon":121.3162,"map":"https://www.openstreetmap.org/?mlat=31.196&mlon=121.3162#map=16/31.196/121.3162","name":"Shanghai Hongqiao 上海虹桥站","idx":6,"days":["2026-10-27","2026-10-28"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","icon":"🚇","address":null,"ch":null,"opt":null,"sk":null},{"kind":"station","lat":30.2936,"lon":120.2082,"map":"https://www.openstreetmap.org/?mlat=30.2936&mlon=120.2082#map=16/30.2936/120.2082","name":"Hangzhou East 杭州东站","idx":6,"days":["2026-10-27"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":30.2936,"lon":120.2082,"map":"https://www.openstreetmap.org/?mlat=30.2936&mlon=120.2082#map=16/30.2936/120.2082","name":{"en":"Meet the cousins at the arrivals exit 到达口","pt":"Encontro com os primos na saída de desembarque 到达口"},"idx":6,"days":["2026-10-27"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":null,"ch":null,"opt":null,"sk":null},{"kind":"station","lat":29.5695,"lon":119.7338,"map":"https://www.openstreetmap.org/?mlat=29.5695&mlon=119.7338#map=16/29.5695/119.7338","name":"Maling Tianguan 马岭天观","idx":6,"days":["2026-10-27"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","icon":"🚕","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.5695,"lon":119.7338,"map":"https://www.openstreetmap.org/?mlat=29.5695&mlon=119.7338#map=16/29.5695/119.7338","name":{"en":"Buddha Hand Bridge 佛手金桥","pt":"Ponte das Maos de Buda 佛手金桥"},"idx":6,"days":["2026-10-27"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"Zizhou Village, Qiantan, Jiande, Hangzhou · 浙江省杭州市建德市乾潭镇梓洲村","ch":null,"opt":null,"sk":null},{"kind":"station","lat":30.2527,"lon":120.1361,"map":"https://www.openstreetmap.org/?mlat=30.2527&mlon=120.1361#map=16/30.2527/120.1361","name":"Lou Wai Lou 楼外楼","idx":6,"days":["2026-10-27"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","icon":"🚌","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":30.2527,"lon":120.1361,"map":"https://www.openstreetmap.org/?mlat=30.2527&mlon=120.1361#map=16/30.2527/120.1361","name":{"en":"Dinner at Lou Wai Lou 楼外楼","pt":"Jantar no Lou Wai Lou 楼外楼"},"idx":6,"days":["2026-10-27"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"30 Gushan Road, Xihu District, Hangzhou · 杭州市西湖区孤山路30号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":30.2421,"lon":120.1699,"map":"https://www.openstreetmap.org/?mlat=30.2421&mlon=120.1699#map=16/30.2421/120.1699","name":{"en":"Hefang Street 河坊街","pt":"Hefang Street 河坊街"},"idx":6,"days":["2026-10-27"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"Hefang Street, Shangcheng District, Hangzhou · 杭州市上城区河坊街","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.3318337,"lon":120.6062832,"map":"https://www.openstreetmap.org/?mlat=31.3318337&mlon=120.6062832#map=16/31.3318337/120.6062832","name":{"en":"G-train Shanghai Hongqiao to Suzhou, 25 min","pt":"Trem G Shanghai Hongqiao ate Suzhou, 25 min"},"idx":6,"days":["2026-10-28"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"Suzhou Railway Station · 苏州站","ch":null,"opt":null,"sk":null},{"kind":"station","lat":31.3329,"lon":120.6064,"map":"https://www.openstreetmap.org/?mlat=31.3329&mlon=120.6064#map=16/31.3329/120.6064","name":"Suzhou 苏州站","idx":6,"days":["2026-10-28"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","icon":"🚆","address":null,"ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.3252,"lon":120.6236,"map":"https://www.openstreetmap.org/?mlat=31.3252&mlon=120.6236#map=16/31.3252/120.6236","name":{"en":"Suzhou Museum, by I.M. Pei","pt":"Museu de Suzhou, de I.M. Pei"},"idx":6,"days":["2026-10-28"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":"https://www.szmuseum.com/En","tickets":null,"address":"204 Dongbei Street, Gusu, Suzhou · 苏州市姑苏区东北街204号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.3375463,"lon":120.5764425,"map":"https://www.openstreetmap.org/?mlat=31.3375463&mlon=120.5764425#map=16/31.3375463/120.5764425","name":{"en":"Tiger Hill and the leaning pagoda","pt":"Tiger Hill e o pagode inclinado"},"idx":6,"days":["2026-10-28"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"8 Huqiu Hill Gate, Gusu District · 苏州市姑苏区虎丘山门内8号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.3004239,"lon":120.6297972,"map":"https://www.openstreetmap.org/?mlat=31.3004239&mlon=120.6297972#map=16/31.3004239/120.6297972","name":{"en":"ONLY IF IT REOPENS - Master of the Nets Night Garden","pt":"SO SE REABRIR - Jardim Noturno do Master of the Nets"},"idx":6,"days":["2026-10-28"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":"https://www.szylly.com","address":"11 Kuojiatou Alley, Gusu District · 苏州市姑苏区阔家头巷11号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2186623,"lon":121.4646484,"map":"https://www.openstreetmap.org/?mlat=31.2186623&mlon=121.4646484#map=16/31.2186623/121.4646484","name":{"en":"Fuxing Park at morning exercise hour","pt":"Fuxing Park na hora do exercicio matinal"},"idx":6,"days":["2026-10-29"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"2 Gaolan Road, Huangpu District · 上海市黄浦区皋兰路2号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2079627,"lon":121.4345823,"map":"https://www.openstreetmap.org/?mlat=31.2079627&mlon=121.4345823#map=16/31.2079627/121.4345823","name":{"en":"Wukang Road","pt":"Rua Wukang"},"idx":6,"days":["2026-10-29"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"Wukang Road, Xuhui District · 上海市徐汇区武康路","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2062561,"lon":121.4337292,"map":"https://www.openstreetmap.org/?mlat=31.2062561&mlon=121.4337292#map=16/31.2062561/121.4337292","name":{"en":"Wukang Mansion","pt":"Edificio Wukang"},"idx":6,"days":["2026-10-29"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"1850 Huaihai Middle Road, Xuhui District · 上海市徐汇区淮海中路1850号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.21034,"lon":121.4641036,"map":"https://www.openstreetmap.org/?mlat=31.21034&mlon=121.4641036#map=16/31.21034/121.4641036","name":{"en":"Tianzifang","pt":"Tianzifang"},"idx":6,"days":["2026-10-29"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"Lane 210 Taikang Road, Huangpu District · 上海市黄浦区泰康路210弄","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2818029,"lon":121.4473012,"map":"https://www.openstreetmap.org/?mlat=31.2818029&mlon=121.4473012#map=16/31.2818029/121.4473012","name":{"en":"ERA acrobatic show at Shanghai Circus World","pt":"Espetaculo acrobatico ERA no Shanghai Circus World"},"idx":6,"days":["2026-10-29"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":"https://www.shcircusworld.com/","tickets":"https://www.klook.com/en-US/activity/6365-era-intersection-of-time-acrobatic-show-ticket-shanghai/","address":"2266 Gonghexin Road, Jing'an District · 上海市静安区共和新路2266号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2289274,"lon":121.4879752,"map":"https://www.openstreetmap.org/?mlat=31.2289274&mlon=121.4879752#map=16/31.2289274/121.4879752","name":{"en":"Yu Garden","pt":"Yu Garden"},"idx":6,"days":["2026-10-30"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"218 Anren Street, Huangpu District · 上海市黄浦区安仁街218号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2221,"lon":121.5344,"map":"https://www.openstreetmap.org/?mlat=31.2221&mlon=121.5344#map=16/31.2221/121.5344","name":{"en":"Optional - Shanghai Museum East, in Pudong","pt":"Opcional - Shanghai Museum East, em Pudong"},"idx":6,"days":["2026-10-30"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":"https://www.shanghaimuseum.net/mu/frontend/pg/en/service/visit-east","tickets":null,"address":"1952 Century Avenue, Pudong · 上海市浦东新区世纪大道1952号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2401683,"lon":121.4979446,"map":"https://www.openstreetmap.org/?mlat=31.2401683&mlon=121.4979446#map=16/31.2401683/121.4979446","name":{"en":"Lujiazui","pt":"Lujiazui"},"idx":6,"days":["2026-10-30"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":null,"address":"Lujiazui, Pudong New Area · 上海市浦东新区陆家嘴","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2356449,"lon":121.5012495,"map":"https://www.openstreetmap.org/?mlat=31.2356449&mlon=121.5012495#map=16/31.2356449/121.5012495","name":{"en":"Shanghai Tower at sunset","pt":"Shanghai Tower no por do sol"},"idx":6,"days":["2026-10-30"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":"#4f46e5","url":null,"tickets":"https://www.klook.com/en-US/activity/4333-shanghai-tower-observation-deck-shanghai/","address":"501 Yincheng Middle Road, Lujiazui, Pudong New Area · 上海市浦东新区陆家嘴银城中路501号","ch":null,"opt":null,"sk":null},{"kind":"stay","lat":31.2367,"lon":121.4789,"map":"https://www.openstreetmap.org/?mlat=31.2367&mlon=121.4789#map=16/31.2367/121.4789","name":"Weiting Residence Hotel (Nanjing Road Pedestrian Street)","idx":1,"days":["2026-10-12","2026-10-13"],"city":{"en":"Shanghai (arrival)","pt":"Shanghai (chegada)"},"color":null,"url":"https://us.trip.com/hotels/shanghai-hotel-detail-133683750/weiting-residence-hotel/","address":"280 Shanxi South Road, Huangpu, Shanghai · 上海市黄浦区山西南路280号","icon":"🏠"},{"kind":"stay","lat":29.3517,"lon":110.5407,"map":"https://www.openstreetmap.org/?mlat=29.3517&mlon=110.5407#map=16/29.3517/110.5407","name":"Miss Inn (Zhangjiajie Forest Park Biaozhimen)","idx":2,"days":["2026-10-14","2026-10-15","2026-10-16","2026-10-17"],"city":{"en":"Zhangjiajie","pt":"Zhangjiajie"},"color":null,"url":"https://us.trip.com/hotels/zhangjiajie-hotel-detail-2882216/miss-inn-old-time-branch/","address":"Wuling Road, beside Charming Xiangxi, Wulingyuan, Zhangjiajie · 张家界市武陵源区武陵大道（魅力湘西旁）","icon":"🏠"},{"kind":"stay","lat":28.745,"lon":109.9398,"map":"https://www.openstreetmap.org/?mlat=28.745&mlon=109.9398#map=16/28.745/109.9398","name":"Xiyue·Linjiang Inn 禧粤·临江客栈","idx":3,"days":["2026-10-18"],"city":{"en":"Furong","pt":"Furong"},"color":null,"url":"https://us.trip.com/hotels/yongshun-hotel-detail-46565423/furong-xiyue-lnn/","address":"26 Riverside Street, Furong Town, Yongshun · 永顺县芙蓉镇临江街26号","icon":"🏠"},{"kind":"stay","lat":24.772,"lon":110.489,"map":"https://www.openstreetmap.org/?mlat=24.772&mlon=110.489#map=16/24.772/110.489","name":"Muyunli 暮云·漓酒店（阳朔西街店）","idx":4,"days":["2026-10-19","2026-10-20","2026-10-21"],"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":null,"url":"https://us.trip.com/hotels/yangshuo-hotel-detail-122003572/muyunli/","address":"23 Fengming Road, Yangshuo · 阳朔县凤鸣路23号","icon":"🏠"},{"kind":"stay","lat":39.9023,"lon":116.4237,"map":"https://www.openstreetmap.org/?mlat=39.9023&mlon=116.4237#map=16/39.9023/116.4237","name":"Beijing Zhong'an Hotel 北京中安宾馆","idx":5,"days":["2026-10-22","2026-10-23","2026-10-24","2026-10-25"],"city":{"en":"Beijing","pt":"Pequim"},"color":null,"url":"https://us.trip.com/hotels/beijing-hotel-detail-473542/beijing-zhong-an-hotel/","address":"6 Kuijiachang, Dayangmao Hutong, Dongcheng, Beijing · 北京市东城区大羊毛胡同盔甲厂6号","icon":"🏠"},{"kind":"stay","lat":31.2347,"lon":121.4748,"map":"https://www.openstreetmap.org/?mlat=31.2347&mlon=121.4748#map=16/31.2347/121.4748","name":"BAIhome Hotel 百致酒店 (Shanghai People's Square Fuzhou Road Branch)","idx":6,"days":["2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30"],"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":"https://us.trip.com/hotels/shanghai-hotel-detail-124743144/baihome-hotel/","address":"Building 1, 355 Fuzhou Road, Huangpu, Shanghai · 上海市黄浦区福州路355号1号楼","icon":"🏠"},{"kind":"food","lat":31.2070684,"lon":121.4533028,"map":"https://www.openstreetmap.org/?mlat=31.2070684&mlon=121.4533028#map=16/31.2070684/121.4533028","name":"Jian Guo 328 建国328","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"328 Jianguo West Road, Xuhui · 上海市徐汇区建国西路328号","icon":"🍽️","cuisine":{"en":"Home-style Shanghainese","pt":"Shanghainesa caseira"},"note":{"en":"A converted lane house in the old French Concession serving the Shanghainese classics MSG-free, at neighbourhood prices.","pt":"Casa de vila reformada na antiga concessao francesa, servindo os classicos shanghaineses sem glutamato e a preco de bairro."},"price":"¥120/pessoa"},{"kind":"food","lat":31.236418,"lon":121.4663129,"map":"https://www.openstreetmap.org/?mlat=31.236418&mlon=121.4663129#map=16/31.236418/121.4663129","name":"Jia Jia Tang Bao 佳家汤包","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"90 Huanghe Road, Huangpu · 上海市黄浦区黄河路90号","icon":"🍽️","cuisine":{"en":"Xiao long bao (soup dumplings)","pt":"Xiao long bao (bolinho de sopa)"},"note":{"en":"Family-run since 1986 and a Bib Gourmand regular: eighteen folds, paper-thin skin, pork-and-crab filling, always a queue.","pt":"Familiar desde 1986 e habitue do Bib Gourmand: dezoito dobras, massa fininha, recheio de porco com caranguejo e fila na porta."},"price":"¥40/pessoa"},{"kind":"food","lat":31.2045795,"lon":121.4788101,"map":"https://www.openstreetmap.org/?mlat=31.2045795&mlon=121.4788101#map=16/31.2045795/121.4788101","name":"Canton 8 喜粤8号 (Runan Street)","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":"https://guide.michelin.com/us/en/shanghai-municipality/shanghai/restaurant/canton-8-runan-street","address":"63 Runan Street, Huangpu · 上海市黄浦区汝南街63号","icon":"🍽️","cuisine":{"en":"Cantonese, dim sum","pt":"Cantonesa, dim sum"},"note":{"en":"Widely called the world's cheapest two-MICHELIN-star table: Chef Mak's 40 years of Cantonese classics and handmade dim sum in a casual room.","pt":"Chamada de a mesa com duas estrelas MICHELIN mais barata do mundo: 40 anos de classicos cantoneses do chef Mak e dim sum feito a mao, num salao descontraido."},"price":"¥300-500/pessoa"},{"kind":"food","lat":31.2345742,"lon":121.4865899,"map":"https://www.openstreetmap.org/?mlat=31.2345742&mlon=121.4865899#map=16/31.2345742/121.4865899","name":"Lost Heaven on the Bund 花马天堂","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"17 Yan'an East Road, Huangpu · 上海市黄浦区延安东路17号","icon":"🍽️","cuisine":{"en":"Yunnan folk cuisine","pt":"Cozinha popular de Yunnan"},"note":{"en":"Yunnan cooking with Burmese and Thai accents in a dark, ornate room a block off the Bund — and a rooftop terrace for drinks after.","pt":"Cozinha de Yunnan com sotaque birmanes e tailandes num salao escuro e ornamentado a um quarteirao do Bund, com terraco na cobertura para o drink depois."},"price":"¥225/pessoa"},{"kind":"food","lat":31.2367029,"lon":121.4847725,"map":"https://www.openstreetmap.org/?mlat=31.2367029&mlon=121.4847725#map=16/31.2367029/121.4847725","name":"Da Hu Chun 大壶春","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":"https://guide.michelin.com/en/shanghai-municipality/shanghai/restaurant/da-hu-chun-middle-sichuan-road","address":"136 Middle Sichuan Road, Huangpu · 上海市黄浦区四川中路136号","icon":"🍽️","cuisine":{"en":"Shengjianbao (pan-fried pork buns)","pt":"Shengjianbao (paezinhos de porco na chapa)"},"note":{"en":"Open since 1932 and Bib Gourmand listed: the old-school leavened shengjianbao, fluffy on top and lacquer-crisp on the bottom.","pt":"Aberta desde 1932 e listada no Bib Gourmand: o shengjianbao de massa fermentada a moda antiga, fofo em cima e crocante feito laca embaixo."},"price":"¥20-30/pessoa"},{"kind":"food","lat":31.2238654,"lon":121.4283228,"map":"https://www.openstreetmap.org/?mlat=31.2238654&mlon=121.4283228#map=16/31.2238654/121.4283228","name":"Taian Table 泰安门","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":"https://guide.michelin.com/us/en/shanghai-municipality/shanghai/restaurant/taian-table","address":"101-102, Bldg 1, Garden Office, 161 Lane 465 Zhenning Road, Changning · 上海市长宁区镇宁路465弄161号1号楼101-102室","icon":"🍽️","cuisine":{"en":"Contemporary European, tasting menu","pt":"Europeia contemporanea, menu degustacao"},"note":{"en":"Shanghai's only three-MICHELIN-star kitchen: a counter around the open pass, a menu that changes every few weeks and an all-German wine list.","pt":"A unica cozinha com tres estrelas MICHELIN de Shanghai: um balcao ao redor do pass aberto, menu que muda a cada poucas semanas e carta so de vinhos alemaes."},"price":"¥2588+/pessoa (menu de 8 tempos)"},{"kind":"food","lat":31.2229246,"lon":121.4653806,"map":"https://www.openstreetmap.org/?mlat=31.2229246&mlon=121.4653806#map=16/31.2229246/121.4653806","name":"Wei Xiang Zhai 味香斋","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":"https://guide.michelin.com/en/shanghai-municipality/shanghai/restaurant/wei-xiang-zhai","address":"14 Yandang Road, Huangpu · 上海市黄浦区雁荡路14号","icon":"🍽️","cuisine":{"en":"Sesame sauce noodles","pt":"Macarrao no molho de gergelim"},"note":{"en":"Open since 1937 and a repeat Bib Gourmand: a bowl of sesame-peanut noodles with spicy pork and a side of clear beef broth, eaten elbow to elbow.","pt":"Aberta desde 1937 e Bib Gourmand repetido: uma tigela de macarrao no gergelim com amendoim e porco apimentado, com caldo claro de boi, comida cotovelo a cotovelo."},"price":"¥15-30/pessoa"},{"kind":"food","lat":31.2381093,"lon":121.4726404,"map":"https://www.openstreetmap.org/?mlat=31.2381093&mlon=121.4726404#map=16/31.2381093/121.4726404","name":"Lai Lai Xiao Long 莱莱小笼","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"506 Tianjin Road, Huangpu · 上海市黄浦区天津路506号","icon":"🍽️","cuisine":{"en":"Xiao long bao (soup dumplings)","pt":"Xiao long bao (bolinho de sopa)"},"note":{"en":"A twenty-year alley institution near Nanjing Road and a Bib Gourmand pick: paper-thin skins, generous broth and pork-and-crab-roe baskets, open 8h to 20h.","pt":"Instituicao de vinte anos num beco perto da Nanjing Road e escolha do Bib Gourmand: massa fininha, caldo generoso e cestas de porco com ova de caranguejo, aberta das 8h as 20h."},"price":"¥30/pessoa"},{"kind":"food","lat":31.224812,"lon":121.469395,"map":"https://www.openstreetmap.org/?mlat=31.224812&mlon=121.469395#map=16/31.224812/121.469395","name":"DOPASTTA 帕萨朵手工意面 (Xintiandi Plaza)","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"B1, Xintiandi Plaza, 333 Middle Huaihai Road, Huangpu · 上海市黄浦区淮海中路333号新天地广场B1层","icon":"🍽️","cuisine":{"en":"Handmade pasta","pt":"Massa artesanal"},"note":{"en":"Fresh pasta made in-house at a bargain price, and a favourite for all-you-can-eat pasta. The Weihai Road branch has closed; this is the Xintiandi Plaza one.","pt":"Massa fresca feita na casa a preço camarada, famosa pela massa à vontade. A unidade da Weihai Road fechou; esta é a do Xintiandi Plaza."},"price":null},{"kind":"food","lat":31.2823,"lon":121.4198,"map":"https://www.openstreetmap.org/?mlat=31.2823&mlon=121.4198#map=16/31.2823/121.4198","name":"He Shan Mian Jia 和膳面家","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"1190-1 Hutai Road, Jing'an · 上海市静安区沪太路1190-1号","icon":"🍽️","cuisine":{"en":"Wok-fried topping noodles (pork)","pt":"Lámen com cobertura salteada na hora (porco)"},"note":{"en":"A neighbourhood noodle shop where every topping is stir-fried to order; go for the pork. It is far north, near Hualing Road.","pt":"Casa de lámen de bairro em que cada cobertura é salteada na hora; peça a de porco. Fica bem ao norte, perto da Hualing Road."},"price":null},{"kind":"food","lat":31.226931,"lon":121.436612,"map":"https://www.openstreetmap.org/?mlat=31.226931&mlon=121.436612#map=16/31.226931/121.436612","name":"Aunt Huang's Guotie 黄阿姨锅贴大王","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"174 Wanhangdu Road, Jing'an · 上海市静安区万航渡路174号","icon":"🍽️","cuisine":{"en":"Guotie (pan-fried dumplings)","pt":"Guotie (dumpling na chapa)"},"note":{"en":"A no-frills potsticker counter near Jing'an Temple: crisp-bottomed guotie straight off the pan.","pt":"Balcão simples de guotie perto do Jing'an Temple: dumplings de fundo crocante, direto da chapa."},"price":null},{"kind":"food","lat":31.232666,"lon":121.489503,"map":"https://www.openstreetmap.org/?mlat=31.232666&mlon=121.489503#map=16/31.232666/121.489503","name":"Li Bai Xie 李百蟹 (Bund 22)","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"3F, 22 Zhongshan East 2nd Road, Huangpu · 上海市黄浦区中山东二路22号3楼","icon":"🍽️","cuisine":{"en":"Crab roe rice and noodles","pt":"Arroz e macarrão com molho de caranguejo"},"note":{"en":"Crab roe, meat and leg mixed into a rich sauce, over rice or scallion noodles, with a view of the Bund. Queues are long, so book ahead. Open 10h to 22h.","pt":"Ova, carne e perna de caranguejo num molho denso, sobre arroz ou macarrão com cebolinha, com vista para o Bund. A fila é grande, reserve antes. Aberto das 10h às 22h."},"price":"~¥338/set p/ 2"},{"kind":"food","lat":31.246104,"lon":121.467596,"map":"https://www.openstreetmap.org/?mlat=31.246104&mlon=121.467596#map=16/31.246104/121.467596","name":"Si Ji Min Fu 四季民福 (Peking Chamber, Jing'an Joy City)","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"5F, North Building, Jing'an Joy City, 198 North Xizang Road · 上海市静安区西藏北路198号大悦城北座5楼","icon":"🍽️","cuisine":{"en":"Peking duck","pt":"Pato laqueado"},"note":{"en":"The Beijing favourite for Peking duck, carved at the table. This branch is on the 5th floor of Joy City's North Building.","pt":"O queridinho de Pequim para pato laqueado, fatiado na mesa. Esta unidade fica no 5º andar do prédio norte do Joy City."},"price":null},{"kind":"food","lat":31.2436,"lon":121.4643,"map":"https://www.openstreetmap.org/?mlat=31.2436&mlon=121.4643#map=16/31.2436/121.4643","name":"Shandong Zaliang Jianbing 山东杂粮煎饼 (Guoqing Road)","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"166-7 Guoqing Road, Jing'an · 上海市静安区国庆路166-7号","icon":"🍽️","cuisine":{"en":"Jianbing (stuffed street crêpe)","pt":"Jianbing (crepe recheado de rua)"},"note":{"en":"A street stall for the classic Shandong-style jianbing: egg, crispy cracker, sauce and scallions, folded while you wait.","pt":"Barraca de rua do jianbing clássico ao estilo de Shandong: ovo, massa crocante, molho e cebolinha, dobrado na hora."},"price":null},{"kind":"food","lat":31.2371,"lon":121.4667,"map":"https://www.openstreetmap.org/?mlat=31.2371&mlon=121.4667#map=16/31.2371/121.4667","name":"Dingxing Road Danbingtan 定兴路蛋饼摊","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"6 Dingxing Road, Huangpu · 上海市黄浦区定兴路6号","icon":"🍽️","cuisine":{"en":"Danbing (egg pancake)","pt":"Danbing (panqueca de ovo)"},"note":{"en":"A couple who have run this breakfast stall for 15+ years, near People's Square: crispy egg pancakes with as many fillings as you want. Open 5h30 to about 13h; go before 7h30.","pt":"Um casal que toca esta barraca de café da manhã há mais de 15 anos, perto da People's Square: panqueca de ovo crocante com quantos recheios quiser. Abre das 5h30 até umas 13h; chegue antes das 7h30."},"price":"~¥15"},{"kind":"food","lat":31.2858,"lon":121.5325,"map":"https://www.openstreetmap.org/?mlat=31.2858&mlon=121.5325#map=16/31.2858/121.5325","name":"Shui Feng Lu Ji Dan Bing 水丰路鸡蛋饼","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"4 Yingkou Road, Yangpu · 上海市杨浦区营口路4号 (antes: 延吉东路557弄2号)","icon":"🍽️","cuisine":{"en":"Soft egg pancake","pt":"Panqueca de ovo macia"},"note":{"en":"A husband-and-wife stall that has made the same soft egg pancake for 20+ years, now on Dianping's Must-Eat list. Closed on Mondays. It is in Yangpu, far from the centre.","pt":"Barraca de um casal que faz a mesma panqueca de ovo macia há mais de 20 anos e agora está no Must-Eat do Dianping. Fecha às segundas. Fica em Yangpu, longe do centro."},"price":"~¥12"},{"kind":"food","lat":31.205,"lon":121.4336,"map":"https://www.openstreetmap.org/?mlat=31.205&mlon=121.4336#map=16/31.205/121.4336","name":"Apoli Itabakery AP意大利料理面包坊","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"380 Xingguo Road, Changning · 上海市长宁区兴国路380号","icon":"🍽️","cuisine":{"en":"Italian bakery (the Harry Potter one)","pt":"Padaria italiana (a do Harry Potter)"},"note":{"en":"Its first shop, done up as a castle: stone walls, lanterns and more than 50 breads, puffs and doughnuts. Near Jiaotong University station. Open 10h to 20h.","pt":"A primeira loja, decorada como um castelo: paredes de pedra, lanternas e mais de 50 pães, carolinas e donuts. Perto da estação Jiaotong University. Aberta das 10h às 20h."},"price":null},{"kind":"food","lat":31.223215,"lon":121.4706557,"map":"https://www.openstreetmap.org/?mlat=31.223215&mlon=121.4706557#map=16/31.223215/121.4706557","name":"Polux 普罗之星","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":"https://guide.michelin.com/en/shanghai-municipality/shanghai/restaurant/polux","address":"No. 5, Xintiandi North Block, Lane 181 Taicang Road, Huangpu · 上海市黄浦区太仓路181弄新天地北里5号","icon":"🍽️","cuisine":{"en":"French café and bistro","pt":"Café e bistrô francês"},"note":{"en":"An all-day French bistro from Paul Pairet (the chef of Ultraviolet), with a Bib Gourmand, in Xintiandi.","pt":"Bistrô francês que funciona o dia todo, de Paul Pairet (o chef do Ultraviolet), com Bib Gourmand, no Xintiandi."},"price":null},{"kind":"food","lat":31.2036624,"lon":121.4537364,"map":"https://www.openstreetmap.org/?mlat=31.2036624&mlon=121.4537364#map=16/31.2036624/121.4537364","name":"Ren He Guan 人和馆 (Zhaojiabang Road)","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":"https://guide.michelin.com/th/th/shanghai-municipality/shanghai/restaurant/ren-he-guan-zhaojiabang-road","address":"407 Zhaojiabang Road, Xuhui · 上海市徐汇区肇嘉浜路407号","icon":"🍽️","cuisine":{"en":"Shanghainese, crab roe rice","pt":"Shanghainesa, arroz com ova de caranguejo"},"note":{"en":"A MICHELIN star with a 1930s Old Shanghai feel. Order the crab roe rice with lots of sauce, and the hong shao rou.","pt":"Estrela MICHELIN num clima de Xangai dos anos 1930. Peça o arroz com ova de caranguejo cheio de molho e o hong shao rou."},"price":null},{"kind":"food","lat":31.2376249,"lon":121.4795586,"map":"https://www.openstreetmap.org/?mlat=31.2376249&mlon=121.4795586#map=16/31.2376249/121.4795586","name":"Yong Feng Mian Guan 永丰面馆","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":"https://guide.michelin.com/us/en/shanghai-municipality/shanghai/restaurant/yong-feng-mian-guan","address":"320 Hankou Road, Huangpu · 上海市黄浦区汉口路320号","icon":"🍽️","cuisine":{"en":"Halal lamb noodles","pt":"Macarrão halal de cordeiro"},"note":{"en":"A family-run halal noodle shop open since 1962, with a MICHELIN listing. Get the red-braised lamb noodles, in curry beef broth or with scallion oil.","pt":"Casa de macarrão halal da mesma família desde 1962, recomendada pelo MICHELIN. Peça o de cordeiro braseado, no caldo de curry ou com óleo de cebolinha."},"price":null},{"kind":"food","lat":31.222,"lon":121.4628,"map":"https://www.openstreetmap.org/?mlat=31.222&mlon=121.4628#map=16/31.222/121.4628","name":"Shanghai Harbin Food Factory 哈尔滨食品厂 (Huaihai Road)","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"603 Middle Huaihai Road, Huangpu · 上海市黄浦区淮海中路603号 (近成都南路)","icon":"🍽️","cuisine":{"en":"Shanghai-style Western pastries","pt":"Doces ocidentais ao estilo de Xangai"},"note":{"en":"A heritage bakery on Huaihai Road for Old Shanghai's European-style biscuits: butterfly puffs and almond strips.","pt":"Confeitaria tradicional na Huaihai Road dos biscoitos europeus da velha Xangai: palmier (butterfly) e tiras de amêndoa."},"price":"¥42/pacote"},{"kind":"food","lat":31.207,"lon":121.4211,"map":"https://www.openstreetmap.org/?mlat=31.207&mlon=121.4211#map=16/31.207/121.4211","name":"Fa Hua Tang Bao 法华汤包馆","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"503 Fahuazhen Road, Changning · 上海市长宁区法华镇路503号","icon":"🍽️","cuisine":{"en":"Nanjing-style soup dumplings, handmade","pt":"Tang bao estilo Nanjing, feito à mão"},"note":{"en":"A neighbourhood breakfast favourite since 2000: thin-skinned tang bao with sweet-savoury broth, handmade. Open 6h to 20h.","pt":"Café da manhã preferido do bairro desde 2000: tang bao de massa fina e caldo agridoce, feito à mão. Aberto das 6h às 20h."},"price":"¥8-15"},{"kind":"food","lat":31.2386,"lon":121.473,"map":"https://www.openstreetmap.org/?mlat=31.2386&mlon=121.473#map=16/31.2386/121.473","name":"Luo Chun Ge 萝春阁","idx":"1 6","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"425 Middle Zhejiang Road, Huangpu · 上海市黄浦区浙江中路425号","icon":"🍽️","cuisine":{"en":"Shengjianbao","pt":"Shengjianbao"},"note":{"en":"The 'original' shengjianbao house, back in January 2026 after 21 years away: old-school pan-fried buns, the local rival of Da Hu Chun. Open 9h to 19h; they sell out early.","pt":"A casa 'original' do shengjianbao, que voltou em janeiro de 2026 depois de 21 anos: pãozinho na chapa à moda antiga, rival local do Da Hu Chun. Aberta das 9h às 19h; acaba cedo."},"price":"¥9/4 unid."},{"kind":"food","lat":39.9138657,"lon":116.4151611,"map":"https://www.openstreetmap.org/?mlat=39.9138657&mlon=116.4151611#map=16/39.9138657/116.4151611","name":"Da Dong 大董 (Jinbao Place)","idx":"5","days":null,"city":{"en":"Beijing","pt":"Pequim"},"color":null,"url":"https://guide.michelin.com/en/beijing-municipality/beijing/restaurant/gastro-esthetics-dadong","address":"5F, Jinbao Place, 88 Jinbao Street, Dongcheng · 北京市东城区金宝街88号金宝汇购物中心5层","icon":"🍽️","cuisine":{"en":"Peking duck, modern Chinese","pt":"Pato laqueado, chinesa moderna"},"note":{"en":"The most famous modern take on Peking duck: leaner 22-day birds, carved tableside, plated like fine dining.","pt":"A releitura moderna mais famosa do pato laqueado: aves de 22 dias, menos gordurosas, cortadas na mesa e empratadas como alta gastronomia."},"price":"¥400-500/pessoa"},{"kind":"food","lat":39.9141268,"lon":116.4019727,"map":"https://www.openstreetmap.org/?mlat=39.9141268&mlon=116.4019727#map=16/39.9141268/116.4019727","name":"Siji Minfu 四季民福 (Wangfujing / Dong'anmen)","idx":"5","days":null,"city":{"en":"Beijing","pt":"Pequim"},"color":null,"url":null,"address":"Dong'anmen Dajie, Dongcheng · 北京市东城区东安门大街","icon":"🍽️","cuisine":{"en":"Peking duck, Beijing home cooking","pt":"Pato laqueado, comida caseira de Pequim"},"note":{"en":"Beijing's best value roast duck, minutes from the Forbidden City — go early or expect a long ticketed queue.","pt":"O melhor custo-beneficio de pato laqueado, a minutos da Cidade Proibida. Va cedo ou conte com fila longa por senha."},"price":"¥150/pessoa"},{"kind":"food","lat":39.9367072,"lon":116.3917452,"map":"https://www.openstreetmap.org/?mlat=39.9367072&mlon=116.3917452#map=16/39.9367072/116.3917452","name":"No. 69 Fangzhuanchang Zhajiangmian 方砖厂69号炸酱面","idx":"5","days":null,"city":{"en":"Beijing","pt":"Pequim"},"color":null,"url":"https://guide.michelin.com/us/en/beijing-municipality/beijing/restaurant/no-69-fangzhuanchang-zhajiangmian","address":"Fangzhuanchang Hutong, Dongcheng · 北京市东城区方砖厂胡同","icon":"🍽️","cuisine":{"en":"Zhajiangmian (noodles in soybean-pork sauce)","pt":"Zhajiangmian (macarrao no molho de soja com porco)"},"note":{"en":"A Bib Gourmand hutong counter with one dish only — the city's benchmark bowl of zhajiangmian, noodles and sauce refilled free.","pt":"Balcao de hutong com Bib Gourmand e um prato so: a tigela de referencia de zhajiangmian em Pequim, com macarrao e molho de graca a vontade."},"price":"¥30/pessoa"},{"kind":"food","lat":39.906236,"lon":116.4411247,"map":"https://www.openstreetmap.org/?mlat=39.906236&mlon=116.4411247#map=16/39.906236/116.4411247","name":"Najia Xiaoguan 那家小馆","idx":"5","days":null,"city":{"en":"Beijing","pt":"Pequim"},"color":null,"url":null,"address":"10 Yong'anxili, Jianguomenwai, Chaoyang · 北京市朝阳区建国门外永安里10号","icon":"🍽️","cuisine":{"en":"Manchu and Qing court home cooking","pt":"Caseira manchu e da corte Qing"},"note":{"en":"Manchu recipes traced to 1748 in a lantern-lit courtyard — order the huang tanzi, a pot simmered eighteen hours, and the braised venison.","pt":"Receitas manchus que remontam a 1748 num patio iluminado por lanternas. Peca o huang tanzi, uma panela cozida por dezoito horas, e o veado braseado."},"price":"¥150/pessoa"},{"kind":"food","lat":39.8853572,"lon":116.3570952,"map":"https://www.openstreetmap.org/?mlat=39.8853572&mlon=116.3570952#map=16/39.8853572/116.3570952","name":"Jubaoyuan 聚宝源 (Niujie)","idx":"5","days":null,"city":{"en":"Beijing","pt":"Pequim"},"color":null,"url":null,"address":"Niujie Xili, Xicheng · 北京市西城区牛街西里","icon":"🍽️","cuisine":{"en":"Halal instant-boiled mutton hotpot","pt":"Hotpot halal de carneiro escaldado"},"note":{"en":"Seventy years of copper-pot mutton on Beijing's Muslim quarter street: hand-cut lamb, sesame paste dip and the best sesame buns in town.","pt":"Setenta anos de carneiro na panela de cobre na rua do bairro muculmano de Pequim: cordeiro cortado a mao, molho de gergelim e os melhores paezinhos de gergelim da cidade."},"price":"¥120-150/pessoa"},{"kind":"food","lat":39.9468299,"lon":116.409884,"map":"https://www.openstreetmap.org/?mlat=39.9468299&mlon=116.409884#map=16/39.9468299/116.409884","name":"King's Joy 京兆尹","idx":"5","days":null,"city":{"en":"Beijing","pt":"Pequim"},"color":null,"url":"https://www.kingsjoy.com/brand","address":"2 Wudaoying Hutong, Dongcheng · 北京市东城区五道营胡同2号","icon":"🍽️","cuisine":{"en":"Vegetarian fine dining","pt":"Alta gastronomia vegetariana"},"note":{"en":"A MICHELIN Green Star vegetarian tasting menu, all ingredients sourced in China, in a courtyard directly opposite the Lama Temple.","pt":"Um menu degustacao vegetariano com Estrela Verde MICHELIN, todos os ingredientes vindos da China, num patio bem em frente ao Templo dos Lamas."},"price":"¥600+/pessoa"},{"kind":"food","lat":39.9394536,"lon":116.3905653,"map":"https://www.openstreetmap.org/?mlat=39.9394536&mlon=116.3905653#map=16/39.9394536/116.3905653","name":"Yaoji Chaogan 姚记炒肝 (Gulou)","idx":"5","days":null,"city":{"en":"Beijing","pt":"Pequim"},"color":null,"url":null,"address":"Gulou East Street, Dongcheng (below the Drum Tower) · 北京市东城区鼓楼东大街","icon":"🍽️","cuisine":{"en":"Chaogan (garlicky pork offal stew), baozi","pt":"Chaogan (ensopado de miudos de porco com alho), baozi"},"note":{"en":"The Drum Tower counter where breakfast starts at six: a bowl of glossy garlic-heavy chaogan and pork buns, famously eaten by a visiting US vice-president.","pt":"O balcao da Torre do Tambor onde o cafe da manha comeca as seis: uma tigela de chaogan brilhante e carregado de alho com paezinhos de porco, comida celebre de um vice-presidente americano em visita."},"price":"¥30/pessoa"},{"kind":"food","lat":40.0904829,"lon":113.2905569,"map":"https://www.openstreetmap.org/?mlat=40.0904829&mlon=113.2905569#map=16/40.0904829/113.2905569","name":"Fenglinge 凤临阁","idx":"5","days":null,"city":{"en":"Datong","pt":"Datong"},"color":null,"url":null,"address":"Gulou West Street, Pingcheng District (near Huayan Temple) · 山西省大同市平城区鼓楼西街","icon":"🍽️","cuisine":{"en":"Shanxi cuisine, shaomai","pt":"Cozinha de Shanxi, shaomai"},"note":{"en":"Datong's culinary landmark: a lavishly carved Ming-style pavilion by Huayan Temple, famous for its hundred-flower shaomai.","pt":"O marco gastronomico de Datong: um pavilhao estilo Ming ricamente entalhado ao lado do Templo Huayan, famoso pelo shaomai das cem flores."},"price":"¥100/pessoa"},{"kind":"food","lat":40.0876215,"lon":113.2771686,"map":"https://www.openstreetmap.org/?mlat=40.0876215&mlon=113.2771686#map=16/40.0876215/113.2771686","name":"Dongfang Xiaomian 东方削面","idx":"5","days":null,"city":{"en":"Datong","pt":"Datong"},"color":null,"url":null,"address":"Yingze Street, Pingcheng District · 山西省大同市平城区迎泽街","icon":"🍽️","cuisine":{"en":"Daoxiaomian (knife-shaved noodles)","pt":"Daoxiaomian (macarrao cortado a faca)"},"note":{"en":"The local chain everyone in Datong eats at: knife-shaved noodles thick in the middle, thin at the edge, in lamb or beef broth.","pt":"A rede local onde todo mundo em Datong come: macarrao cortado a faca, grosso no meio e fino nas bordas, em caldo de carneiro ou boi."},"price":"¥15-25/pessoa"},{"kind":"food","lat":24.7227397,"lon":110.4745602,"map":"https://www.openstreetmap.org/?mlat=24.7227397&mlon=110.4745602#map=16/24.7227397/110.4745602","name":"Luna @ Yangshuo Village Inn 听月楼","idx":"4","days":null,"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":null,"url":"https://yangshuovillageinn.com/luna-yangshuo-restaurant/","address":"Moon Hill, Gaotian, Yangshuo County · 广西壮族自治区阳朔县高田镇月亮山","icon":"🍽️","cuisine":{"en":"Italian and Chinese, rooftop","pt":"Italiana e chinesa, cobertura"},"note":{"en":"The area's most romantic table: a rooftop facing Moon Hill, wood-fired pizza and an imported wine list — book for sunset.","pt":"A mesa mais romantica da regiao: uma cobertura de frente para a Moon Hill, pizza de forno a lenha e carta de vinhos importados. Reserve para o por do sol."},"price":"¥150-250/pessoa"},{"kind":"food","lat":25.2780661,"lon":110.2937604,"map":"https://www.openstreetmap.org/?mlat=25.2780661&mlon=110.2937604#map=16/25.2780661/110.2937604","name":"Chongshan Mifen 崇善米粉","idx":"4","days":null,"city":{"en":"Guilin / Yangshuo","pt":"Guilin / Yangshuo"},"color":null,"url":null,"address":"Yiren Road Pedestrian Street, Xiufeng District, Guilin · 广西壮族自治区桂林市秀峰区依仁路步行街","icon":"🍽️","cuisine":{"en":"Guilin rice noodles","pt":"Macarrao de arroz de Guilin"},"note":{"en":"Guilin's breakfast institution: rice noodles under crisp pork and braised beef, free refills of pickles and broth for a few yuan.","pt":"A instituicao do cafe da manha de Guilin: macarrao de arroz com porco crocante e carne cozida, com conservas e caldo a vontade por poucos yuan."},"price":"¥10-15/pessoa"},{"kind":"food","lat":31.3127714,"lon":120.6215161,"map":"https://www.openstreetmap.org/?mlat=31.3127714&mlon=120.6215161#map=16/31.3127714/120.6215161","name":"Songhelou 松鹤楼 (Guanqian)","idx":"1 6","days":null,"city":{"en":"Suzhou","pt":"Suzhou"},"color":null,"url":null,"address":"72 Taijian Lane, Guanqian, Gusu District · 江苏省苏州市姑苏区太监弄72号","icon":"🍽️","cuisine":{"en":"Classic Suzhou cuisine","pt":"Cozinha classica de Suzhou"},"note":{"en":"Open since 1737 and the home of squirrel-shaped mandarin fish — the one historic Suzhou dining room worth the tourist crowd.","pt":"Aberto desde 1737 e a casa do peixe esquilo agridoce: a unica sala historica de Suzhou que compensa encarar a multidao de turistas."},"price":"¥150/pessoa"},{"kind":"food","lat":31.3101121,"lon":120.6168809,"map":"https://www.openstreetmap.org/?mlat=31.3101121&mlon=120.6168809#map=16/31.3101121/120.6168809","name":"Tong De Xing 同得兴 (Jiayu Fang)","idx":"1 6","days":null,"city":{"en":"Suzhou","pt":"Suzhou"},"color":null,"url":"https://guide.michelin.com/en/jiang-su/suzhou_1031079/restaurant/tong-de-xing-jiayu-fang","address":"6 Jiayu Fang, Renmin Road, Gusu District · 江苏省苏州市姑苏区人民路嘉馀坊6号","icon":"🍽️","cuisine":{"en":"Suzhou soup noodles","pt":"Macarrao de caldo de Suzhou"},"note":{"en":"Bib Gourmand noodle house open only until early afternoon — the clear white broth and Fengzhen pork noodles are the reason to set an alarm.","pt":"Casa de macarrao com Bib Gourmand aberta so ate o inicio da tarde: o caldo claro e o macarrao de porco Fengzhen valem o despertador."},"price":"¥40/pessoa"}];
 var TRIP_DAYS = [{"d":"2026-10-11","l":{"en":"11/10 Sun · Rio → London → Shanghai","pt":"11/10 Dom · Rio → Londres → Shanghai"}},{"d":"2026-10-12","l":{"en":"12/10 Mon · Shanghai (arrival) · n1","pt":"12/10 Seg · Shanghai (chegada) · n1"}},{"d":"2026-10-13","l":{"en":"13/10 Tue · Shanghai (arrival) · n2","pt":"13/10 Ter · Shanghai (chegada) · n2"}},{"d":"2026-10-14","l":{"en":"14/10 Wed · Zhangjiajie · n1","pt":"14/10 Qua · Zhangjiajie · n1"}},{"d":"2026-10-15","l":{"en":"15/10 Thu · Zhangjiajie · n2","pt":"15/10 Qui · Zhangjiajie · n2"}},{"d":"2026-10-16","l":{"en":"16/10 Fri · Zhangjiajie · n3","pt":"16/10 Sex · Zhangjiajie · n3"}},{"d":"2026-10-17","l":{"en":"17/10 Sat · Zhangjiajie · n4","pt":"17/10 Sáb · Zhangjiajie · n4"}},{"d":"2026-10-18","l":{"en":"18/10 Sun · Furong","pt":"18/10 Dom · Furong"}},{"d":"2026-10-19","l":{"en":"19/10 Mon · Guilin / Yangshuo · n1","pt":"19/10 Seg · Guilin / Yangshuo · n1"}},{"d":"2026-10-20","l":{"en":"20/10 Tue · Guilin / Yangshuo · n2","pt":"20/10 Ter · Guilin / Yangshuo · n2"}},{"d":"2026-10-21","l":{"en":"21/10 Wed · Guilin / Yangshuo · n3","pt":"21/10 Qua · Guilin / Yangshuo · n3"}},{"d":"2026-10-22","l":{"en":"22/10 Thu · Guilin / Yangshuo · n4","pt":"22/10 Qui · Guilin / Yangshuo · n4"}},{"d":"2026-10-23","l":{"en":"23/10 Fri · Beijing · n1","pt":"23/10 Sex · Pequim · n1"}},{"d":"2026-10-24","l":{"en":"24/10 Sat · Beijing · n2","pt":"24/10 Sáb · Pequim · n2"}},{"d":"2026-10-25","l":{"en":"25/10 Sun · Beijing · n3","pt":"25/10 Dom · Pequim · n3"}},{"d":"2026-10-26","l":{"en":"26/10 Mon · Shanghai · n1","pt":"26/10 Seg · Shanghai · n1"}},{"d":"2026-10-27","l":{"en":"27/10 Tue · Shanghai · n2","pt":"27/10 Ter · Shanghai · n2"}},{"d":"2026-10-28","l":{"en":"28/10 Wed · Shanghai · n3","pt":"28/10 Qua · Shanghai · n3"}},{"d":"2026-10-29","l":{"en":"29/10 Thu · Shanghai · n4","pt":"29/10 Qui · Shanghai · n4"}},{"d":"2026-10-30","l":{"en":"30/10 Fri · Shanghai · n5","pt":"30/10 Sex · Shanghai · n5"}},{"d":"2026-10-31","l":{"en":"31/10 Sat · Shanghai → London → Rio","pt":"31/10 Sáb · Shanghai → Londres → Rio"}}];
 var TRIP_KML = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003ckml xmlns=\"http://www.opengis.net/kml/2.2\">\n  \u003cDocument>\n    \u003cname>China — Outubro 2026\u003c/name>\n    \u003cPlacemark>\n      \u003cname>🚉 Shanghai Pudong PVG 上海浦东国际机场\u003c/name>\n      \u003cdescription>Shanghai (chegada)\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.8041,31.1427,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Xiaolongbao no Jia Jia Tang Bao\u003c/name>\n      \u003cdescription>Shanghai (chegada) · 127 Huanghe Road, Huangpu District · 上海市黄浦区黄河路127号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4663129,31.236418,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Roupa de frio na Uniqlo, Nanjing Road\u003c/name>\n      \u003cdescription>Shanghai (chegada) · Nanjing Road Pedestrian Street, Huangpu District · 上海市黄浦区南京路步行街\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.47901,31.23876,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Nanshi Old Town e Bazar Yuyuan\u003c/name>\n      \u003cdescription>Shanghai (chegada) · Yuyuan Old Street, Huangpu District · 上海市黄浦区豫园老街\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.487021,31.2293228,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>The Bund, caminhando para o norte\u003c/name>\n      \u003cdescription>Shanghai (chegada) · Zhongshan East 1st Road, Huangpu District · 上海市黄浦区中山东一路\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.487632,31.2353356,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Waibaidu Bridge e Bund Source\u003c/name>\n      \u003cdescription>Shanghai (chegada) · Waibaidu Bridge, Huangpu District · 上海市黄浦区外白渡桥\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4857442,31.2453073,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Onibus safari pela area de carro\u003c/name>\n      \u003cdescription>Shanghai (chegada) · 178 Nanliu Road, Nanhui, Pudong New Area · 上海市浦东新区南六公路178号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.7166359,31.0573825,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Hotel ate o aeroporto de Shanghai Pudong (PVG)\u003c/name>\n      \u003cdescription>Zhangjiajie · Shanghai Pudong International Airport · 上海浦东国际机场\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.8041,31.1427,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Hotel, central Shanghai 上海市中心\u003c/name>\n      \u003cdescription>Zhangjiajie\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4737,31.2304,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Voo Shanghai PVG ate Zhangjiajie DYG\u003c/name>\n      \u003cdescription>Zhangjiajie · Zhangjiajie Hehua DYG · 张家界荷花国际机场\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4416,29.103,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Zhangjiajie Hehua DYG 张家界荷花国际机场\u003c/name>\n      \u003cdescription>Zhangjiajie\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4416,29.103,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Portão de Wulingyuan (East Gate) às 08:00, começo do seu horário, depois ônibus ecológico até o elevador\u003c/name>\n      \u003cdescription>Zhangjiajie · Wulingyuan East Gate, Jundi Road, Wulingyuan District · 武陵源风景名胜区游客服务中心（东门），张家界市武陵源区军邸路\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5306,29.3543,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Elevador Bailong\u003c/name>\n      \u003cdescription>Zhangjiajie · Wulingyuan District, Zhangjiajie · 湖南省张家界市武陵源区 百龙天梯\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4612,29.3512,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Yuanjiajie e a Primeira Ponte sob o Ceu\u003c/name>\n      \u003cdescription>Zhangjiajie · Wulingyuan District, Zhangjiajie · 湖南省张家界市武陵源区 袁家界 天下第一桥\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4332,29.3475,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Montanha Tianzi\u003c/name>\n      \u003cdescription>Zhangjiajie · Wulingyuan District, Zhangjiajie · 湖南省张家界市武陵源区 天子山\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4948,29.3941,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Wulingyuan ate o Grand Canyon de Zhangjiajie\u003c/name>\n      \u003cdescription>Zhangjiajie · Zhangjiajie Grand Canyon, Sanguansi, Cili County · 湖南省张家界市慈利县三官寺乡 张家界大峡谷\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.6937,29.4119,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Wulingyuan 武陵源\u003c/name>\n      \u003cdescription>Zhangjiajie\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5486,29.3455,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Zhangjiajie Grand Canyon 张家界大峡谷\u003c/name>\n      \u003cdescription>Zhangjiajie\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.6937,29.4119,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Ponte de Vidro do Grand Canyon\u003c/name>\n      \u003cdescription>Zhangjiajie · Zhangjiajie Grand Canyon Glass Bridge, Cili County · 湖南省张家界市慈利县 张家界大峡谷玻璃桥\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.698,29.399,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Grand Canyon ate a Caverna do Dragao Amarelo\u003c/name>\n      \u003cdescription>Zhangjiajie · Huanglong Rd, Suoxiyu, Wulingyuan District · 湖南省张家界市武陵源区索溪峪黄龙路\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.6147,29.368,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Xibu Street à noite (溪布街)\u003c/name>\n      \u003cdescription>Zhangjiajie · Xibu Street, Suoxiyu, Wulingyuan District · 张家界市武陵源区索溪峪 溪布街\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5524,29.3472,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Teleferico do Tianmen Shan\u003c/name>\n      \u003cdescription>Zhangjiajie · Guanli Road, Yongding District, Zhangjiajie · 湖南省张家界市永定区官黎路 天门山索道下站\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4783,29.1141,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Trilhas de vidro (Guigu e Coiling Dragon)\u003c/name>\n      \u003cdescription>Zhangjiajie · Tianmen Mountain summit, Yongding District · 湖南省张家界市永定区 天门山鬼谷栈道/盘龙崖玻璃栈道\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4789,29.0499,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>72 Qilou (72奇楼) no fim da tarde, jantar com as luzes acendendo\u003c/name>\n      \u003cdescription>Zhangjiajie · Wulingshan Avenue, Yongding District, Zhangjiajie · 湖南省张家界市永定区武陵山大道 72奇楼\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4508,29.1476,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Lago Baofeng (宝峰湖)\u003c/name>\n      \u003cdescription>Furong · Baofeng Road, Wulingyuan District · 湖南省张家界市武陵源区宝峰路\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5469203,29.3257585,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Zhangjiajie West 张家界西站\u003c/name>\n      \u003cdescription>Furong\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4577,29.1714,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Furongzhen 芙蓉镇站\u003c/name>\n      \u003cdescription>Furong\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.982,28.773,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Cachoeira de Furong e a passagem por tras dela\u003c/name>\n      \u003cdescription>Furong · Furong Waterfall, Furong Town, Yongshun County · 芙蓉镇大瀑布，永顺县芙蓉镇\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.9398,28.7451,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Acendimento das luzes na Ponte Tuwang\u003c/name>\n      \u003cdescription>Furong · Tuwang Bridge, Furong Town · 土王桥，芙蓉镇\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.9417,28.7453,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Furong antes dos onibus, depois check-out\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Wuli Stone Slab Street, Furong Town · 五里石板街，芙蓉镇\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.9417,28.7453,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Vila de Furong ate a estacao de Furongzhen de taxi\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Furongzhen Railway Station, X041, Yongshun County · 芙蓉镇站，X041，永顺县\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.9819,28.7731,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Furongzhen 芙蓉镇站\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.982,28.773,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Changsha South 长沙南站\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.0597,28.1499,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Guilin North 桂林北站\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.2976,25.3318,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Furongzhen 芙蓉镇站\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.982,28.773,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Huaihua South 怀化南站\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.9891,27.5145,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Guilin North 桂林北站\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.2976,25.3318,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Guilin North 桂林北站\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.2976,25.3318,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Yangshuo 阳朔\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.489,24.772,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Check-in na Muyunli, tres noites, uma base so\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.489,24.772,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>West Street e peixe na cerveja\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4904614,24.7781732,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Nascer do sol no Xianggong Shan (相公山)\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Xianggong Hill, Xingping, Yangshuo County · 广西桂林市阳朔县兴坪镇 相公山\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.479,24.9258,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Xingping 兴坪\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5340329,24.9176001,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>A vista da nota de 20 yuan em Huangbu\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5166399,24.9251035,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Monte Laozhai\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5218451,24.9189334,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Balsa de bambu, Yangdi ate Nove Cavalos ate Xingping\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4898269,24.9386814,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Impression Liu Sanjie, Zhang Yimou sobre o proprio rio\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5035926,24.7699694,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Balsa de bambu no rio Yulong, logo cedo\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4225923,24.783666,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Pedalar o vale do Yulong desde a Ponte Gongnong\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4877677,24.7381472,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Galeria de Dez Milhas, de bicicleta\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.486052,24.7369853,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Monte da Lua, o arco\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4723972,24.7245479,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Caminhada lenta pelo campo de Yangshuo\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Yangshuo countryside, Yangshuo County · 桂林市阳朔县乡间\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4909192,24.7809551,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Yangshuo ate a cidade de Guilin de carro\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Downtown Guilin, Xiufeng District · 桂林市秀峰区市中心\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.2945,25.2816,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Yangshuo town 阳朔镇\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4909192,24.7809551,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Downtown Guilin 桂林市中心\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.2945,25.2816,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Morro da Tromba de Elefante e a Gruta Agua-Lua\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Elephant Trunk Hill, Binjiang Road, Xiangshan District, Guilin · 桂林市象山区滨江路象鼻山\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.2915,25.2701,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Pagodes do Sol e da Lua no lago Shan, jantar cedo\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Shan Lake, Xiangshan District, Guilin · 广西桂林市象山区 杉湖 日月双塔\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.2904,25.2744,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Cidade de Guilin ate o aeroporto de Guilin (KWL)\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Guilin Liangjiang International Airport · 桂林两江国际机场\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.039,25.2181,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Guilin Liangjiang KWL 桂林两江国际机场\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.039,25.2181,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Voo Guilin KWL ate Pequim\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Beijing Daxing PKX · 北京大兴国际机场\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.4105,39.5098,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Beijing Daxing PKX 北京大兴国际机场\u003c/name>\n      \u003cdescription>Guilin / Yangshuo\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.4105,39.5098,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Ate o Meridian Gate, a entrada sul\u003c/name>\n      \u003cdescription>Pequim · Meridian Gate, Dongcheng District · 北京市东城区午门\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3915912,39.9121168,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>A Cidade Proibida, do Meridian Gate ao Shenwumen\u003c/name>\n      \u003cdescription>Pequim · 4 Jingshan Front Street, Dongcheng District · 北京市东城区景山前街4号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3907817,39.9174311,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Jingshan Park, a vista do alto\u003c/name>\n      \u003cdescription>Pequim · 44 Jingshan West Street, Xicheng District · 北京市西城区景山西街44号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3903973,39.9244589,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Drum Tower e Bell Tower\u003c/name>\n      \u003cdescription>Pequim · No. 9 Zhonglouwan Linzi Hutong, Dongcheng District · 东城区钟楼湾临字9号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3906,39.941,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Rua Qianmen e Dashilan\u003c/name>\n      \u003cdescription>Pequim · Qianmen Street, Dongcheng · 北京市东城区前门大街\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3919,39.8937,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Beco Dashilan, a oeste da Qianmen\u003c/name>\n      \u003cdescription>Pequim · Dashilan Street, Xicheng · 北京市西城区大栅栏街\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3902,39.8945,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Templo do Ceu\u003c/name>\n      \u003cdescription>Pequim · No. 1 Tiantan East Road, Dongcheng District · 东城区天坛东路甲1号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.40639,39.88222,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Portao, shuttle e chairlift ate a torre 6\u003c/name>\n      \u003cdescription>Pequim · Mutianyu Village, Bohai Town, Huairou District · 怀柔区渤海镇慕田峪村\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.5704,40.4319,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Palacio de Verao\u003c/name>\n      \u003cdescription>Pequim · No. 19 Xinjiangongmen Road, Haidian District · 海淀区新建宫门路19号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.2755,39.9998,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Shichahai e Houhai no por do sol\u003c/name>\n      \u003cdescription>Pequim · Shichahai, Xicheng District · 西城区什刹海\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.383,39.94,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Jinshanling: vazia, mas sem toboggan\u003c/name>\n      \u003cdescription>Pequim · HuaLouGou Village, Bakeshiying Town, Luanping County, Hebei · 河北省滦平县巴克什营镇花楼沟村 金山岭长城\u003c/description>\n      \u003cPoint>\u003ccoordinates>117.232864,40.676644,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Jantar em volta dos lagos\u003c/name>\n      \u003cdescription>Pequim · Shichahai, Xicheng District · 西城区什刹海\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.383,39.94,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Beijing North 北京北站\u003c/name>\n      \u003cdescription>Pequim\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3533,39.9481,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Datong South 大同南站\u003c/name>\n      \u003cdescription>Pequim\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.1583,40.0206,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Mosteiro Suspenso (Xuankong Si)\u003c/name>\n      \u003cdescription>Pequim · Hunyuan County, Datong, Shanxi · 山西省大同市浑源县 悬空寺\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.6997,39.6672,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Grutas de Yungang\u003c/name>\n      \u003cdescription>Pequim · Yungang Grottoes, Cheng District, Datong, Shanxi · 山西省大同市城区 云冈石窟\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.1225,40.1097,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Beijing South 北京南站\u003c/name>\n      \u003cdescription>Shanghai\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3726,39.8635,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Suzhou 苏州站\u003c/name>\n      \u003cdescription>Shanghai\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.6063,31.3318,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Jardim do Administrador Humilde\u003c/name>\n      \u003cdescription>Shanghai · 178 Dongbei Street, Gusu District · 苏州市姑苏区东北街178号\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.6247123,31.3263526,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Rua Pingjiang no fim da tarde, e jantar\u003c/name>\n      \u003cdescription>Shanghai · Pingjiang Road, Gusu District · 苏州市姑苏区平江路\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.6296912,31.3149294,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Shanghai 上海站\u003c/name>\n      \u003cdescription>Shanghai\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4511,31.2515,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Nanjing Road à noite\u003c/name>\n      \u003cdescription>Shanghai · Nanjing East Road, Huangpu District · 上海市黄浦区南京东路步行街\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4753016,31.2376841,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Shanghai Hongqiao 上海虹桥站\u003c/name>\n      \u003cdescription>Shanghai\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.3162,31.196,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Hangzhou East 杭州东站\u003c/name>\n      \u003cdescription>Shanghai\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.2082,30.2936,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Encontro com os primos na saída de desembarque 到达口\u003c/name>\n      \u003cdescription>Shanghai\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.2082,30.2936,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Maling Tianguan 马岭天观\u003c/name>\n      \u003cdescription>Shanghai\u003c/description>\n      \u003cPoint>\u003ccoordinates>119.7338,29.5695,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Ponte das Maos de Buda 佛手金桥\u003c/name>\n      \u003cdescription>Shanghai · Zizhou Village, Qiantan, Jiande, Hangzhou · 浙江省杭州市建德市乾潭镇梓洲村\u003c/description>\n      \u003cPoint>\u003ccoordinates>119.7338,29.5695,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Lou Wai Lou 楼外楼\u003c/name>\n      \u003cdescription>Shanghai\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.1361,30.2527,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Jantar no Lou Wai Lou 楼外楼\u003c/name>\n      \u003cdescription>Shanghai · 30 Gushan Road, Xihu District, Hangzhou · 杭州市西湖区孤山路30号\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.1361,30.2527,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Hefang Street 河坊街\u003c/name>\n      \u003cdescription>Shanghai · Hefang Street, Shangcheng District, Hangzhou · 杭州市上城区河坊街\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.1699,30.2421,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Trem G Shanghai Hongqiao ate Suzhou, 25 min\u003c/name>\n      \u003cdescription>Shanghai · Suzhou Railway Station · 苏州站\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.6062832,31.3318337,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🚉 Suzhou 苏州站\u003c/name>\n      \u003cdescription>Shanghai\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.6064,31.3329,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Museu de Suzhou, de I.M. Pei\u003c/name>\n      \u003cdescription>Shanghai · 204 Dongbei Street, Gusu, Suzhou · 苏州市姑苏区东北街204号\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.6236,31.3252,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Tiger Hill e o pagode inclinado\u003c/name>\n      \u003cdescription>Shanghai · 8 Huqiu Hill Gate, Gusu District · 苏州市姑苏区虎丘山门内8号\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.5764425,31.3375463,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>SO SE REABRIR - Jardim Noturno do Master of the Nets\u003c/name>\n      \u003cdescription>Shanghai · 11 Kuojiatou Alley, Gusu District · 苏州市姑苏区阔家头巷11号\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.6297972,31.3004239,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Fuxing Park na hora do exercicio matinal\u003c/name>\n      \u003cdescription>Shanghai · 2 Gaolan Road, Huangpu District · 上海市黄浦区皋兰路2号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4646484,31.2186623,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Rua Wukang\u003c/name>\n      \u003cdescription>Shanghai · Wukang Road, Xuhui District · 上海市徐汇区武康路\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4345823,31.2079627,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Edificio Wukang\u003c/name>\n      \u003cdescription>Shanghai · 1850 Huaihai Middle Road, Xuhui District · 上海市徐汇区淮海中路1850号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4337292,31.2062561,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Tianzifang\u003c/name>\n      \u003cdescription>Shanghai · Lane 210 Taikang Road, Huangpu District · 上海市黄浦区泰康路210弄\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4641036,31.21034,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Espetaculo acrobatico ERA no Shanghai Circus World\u003c/name>\n      \u003cdescription>Shanghai · 2266 Gonghexin Road, Jing'an District · 上海市静安区共和新路2266号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4473012,31.2818029,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Yu Garden\u003c/name>\n      \u003cdescription>Shanghai · 218 Anren Street, Huangpu District · 上海市黄浦区安仁街218号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4879752,31.2289274,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Opcional - Shanghai Museum East, em Pudong\u003c/name>\n      \u003cdescription>Shanghai · 1952 Century Avenue, Pudong · 上海市浦东新区世纪大道1952号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.5344,31.2221,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Lujiazui\u003c/name>\n      \u003cdescription>Shanghai · Lujiazui, Pudong New Area · 上海市浦东新区陆家嘴\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4979446,31.2401683,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Shanghai Tower no por do sol\u003c/name>\n      \u003cdescription>Shanghai · 501 Yincheng Middle Road, Lujiazui, Pudong New Area · 上海市浦东新区陆家嘴银城中路501号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.5012495,31.2356449,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🏠 Weiting Residence Hotel (Nanjing Road Pedestrian Street)\u003c/name>\n      \u003cdescription>Shanghai (chegada) · 280 Shanxi South Road, Huangpu, Shanghai · 上海市黄浦区山西南路280号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4789,31.2367,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🏠 Miss Inn (Zhangjiajie Forest Park Biaozhimen)\u003c/name>\n      \u003cdescription>Zhangjiajie · Wuling Road, beside Charming Xiangxi, Wulingyuan, Zhangjiajie · 张家界市武陵源区武陵大道（魅力湘西旁）\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5407,29.3517,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🏠 Xiyue·Linjiang Inn 禧粤·临江客栈\u003c/name>\n      \u003cdescription>Furong · 26 Riverside Street, Furong Town, Yongshun · 永顺县芙蓉镇临江街26号\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.9398,28.745,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🏠 Muyunli 暮云·漓酒店（阳朔西街店）\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · 23 Fengming Road, Yangshuo · 阳朔县凤鸣路23号\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.489,24.772,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🏠 Beijing Zhong'an Hotel 北京中安宾馆\u003c/name>\n      \u003cdescription>Pequim · 6 Kuijiachang, Dayangmao Hutong, Dongcheng, Beijing · 北京市东城区大羊毛胡同盔甲厂6号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.4237,39.9023,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🏠 BAIhome Hotel 百致酒店 (Shanghai People's Square Fuzhou Road Branch)\u003c/name>\n      \u003cdescription>Shanghai · Building 1, 355 Fuzhou Road, Huangpu, Shanghai · 上海市黄浦区福州路355号1号楼\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4748,31.2347,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Jian Guo 328 建国328\u003c/name>\n      \u003cdescription>Shanghai · 328 Jianguo West Road, Xuhui · 上海市徐汇区建国西路328号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4533028,31.2070684,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Jia Jia Tang Bao 佳家汤包\u003c/name>\n      \u003cdescription>Shanghai · 90 Huanghe Road, Huangpu · 上海市黄浦区黄河路90号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4663129,31.236418,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Canton 8 喜粤8号 (Runan Street)\u003c/name>\n      \u003cdescription>Shanghai · 63 Runan Street, Huangpu · 上海市黄浦区汝南街63号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4788101,31.2045795,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Lost Heaven on the Bund 花马天堂\u003c/name>\n      \u003cdescription>Shanghai · 17 Yan'an East Road, Huangpu · 上海市黄浦区延安东路17号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4865899,31.2345742,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Da Hu Chun 大壶春\u003c/name>\n      \u003cdescription>Shanghai · 136 Middle Sichuan Road, Huangpu · 上海市黄浦区四川中路136号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4847725,31.2367029,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Taian Table 泰安门\u003c/name>\n      \u003cdescription>Shanghai · 101-102, Bldg 1, Garden Office, 161 Lane 465 Zhenning Road, Changning · 上海市长宁区镇宁路465弄161号1号楼101-102室\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4283228,31.2238654,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Wei Xiang Zhai 味香斋\u003c/name>\n      \u003cdescription>Shanghai · 14 Yandang Road, Huangpu · 上海市黄浦区雁荡路14号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4653806,31.2229246,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Lai Lai Xiao Long 莱莱小笼\u003c/name>\n      \u003cdescription>Shanghai · 506 Tianjin Road, Huangpu · 上海市黄浦区天津路506号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4726404,31.2381093,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ DOPASTTA 帕萨朵手工意面 (Xintiandi Plaza)\u003c/name>\n      \u003cdescription>Shanghai · B1, Xintiandi Plaza, 333 Middle Huaihai Road, Huangpu · 上海市黄浦区淮海中路333号新天地广场B1层\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.469395,31.224812,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ He Shan Mian Jia 和膳面家\u003c/name>\n      \u003cdescription>Shanghai · 1190-1 Hutai Road, Jing'an · 上海市静安区沪太路1190-1号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4198,31.2823,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Aunt Huang's Guotie 黄阿姨锅贴大王\u003c/name>\n      \u003cdescription>Shanghai · 174 Wanhangdu Road, Jing'an · 上海市静安区万航渡路174号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.436612,31.226931,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Li Bai Xie 李百蟹 (Bund 22)\u003c/name>\n      \u003cdescription>Shanghai · 3F, 22 Zhongshan East 2nd Road, Huangpu · 上海市黄浦区中山东二路22号3楼\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.489503,31.232666,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Si Ji Min Fu 四季民福 (Peking Chamber, Jing'an Joy City)\u003c/name>\n      \u003cdescription>Shanghai · 5F, North Building, Jing'an Joy City, 198 North Xizang Road · 上海市静安区西藏北路198号大悦城北座5楼\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.467596,31.246104,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Shandong Zaliang Jianbing 山东杂粮煎饼 (Guoqing Road)\u003c/name>\n      \u003cdescription>Shanghai · 166-7 Guoqing Road, Jing'an · 上海市静安区国庆路166-7号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4643,31.2436,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Dingxing Road Danbingtan 定兴路蛋饼摊\u003c/name>\n      \u003cdescription>Shanghai · 6 Dingxing Road, Huangpu · 上海市黄浦区定兴路6号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4667,31.2371,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Shui Feng Lu Ji Dan Bing 水丰路鸡蛋饼\u003c/name>\n      \u003cdescription>Shanghai · 4 Yingkou Road, Yangpu · 上海市杨浦区营口路4号 (antes: 延吉东路557弄2号)\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.5325,31.2858,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Apoli Itabakery AP意大利料理面包坊\u003c/name>\n      \u003cdescription>Shanghai · 380 Xingguo Road, Changning · 上海市长宁区兴国路380号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4336,31.205,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Polux 普罗之星\u003c/name>\n      \u003cdescription>Shanghai · No. 5, Xintiandi North Block, Lane 181 Taicang Road, Huangpu · 上海市黄浦区太仓路181弄新天地北里5号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4706557,31.223215,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Ren He Guan 人和馆 (Zhaojiabang Road)\u003c/name>\n      \u003cdescription>Shanghai · 407 Zhaojiabang Road, Xuhui · 上海市徐汇区肇嘉浜路407号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4537364,31.2036624,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Yong Feng Mian Guan 永丰面馆\u003c/name>\n      \u003cdescription>Shanghai · 320 Hankou Road, Huangpu · 上海市黄浦区汉口路320号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4795586,31.2376249,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Shanghai Harbin Food Factory 哈尔滨食品厂 (Huaihai Road)\u003c/name>\n      \u003cdescription>Shanghai · 603 Middle Huaihai Road, Huangpu · 上海市黄浦区淮海中路603号 (近成都南路)\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4628,31.222,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Fa Hua Tang Bao 法华汤包馆\u003c/name>\n      \u003cdescription>Shanghai · 503 Fahuazhen Road, Changning · 上海市长宁区法华镇路503号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4211,31.207,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Luo Chun Ge 萝春阁\u003c/name>\n      \u003cdescription>Shanghai · 425 Middle Zhejiang Road, Huangpu · 上海市黄浦区浙江中路425号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.473,31.2386,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Da Dong 大董 (Jinbao Place)\u003c/name>\n      \u003cdescription>Pequim · 5F, Jinbao Place, 88 Jinbao Street, Dongcheng · 北京市东城区金宝街88号金宝汇购物中心5层\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.4151611,39.9138657,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Siji Minfu 四季民福 (Wangfujing / Dong'anmen)\u003c/name>\n      \u003cdescription>Pequim · Dong'anmen Dajie, Dongcheng · 北京市东城区东安门大街\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.4019727,39.9141268,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ No. 69 Fangzhuanchang Zhajiangmian 方砖厂69号炸酱面\u003c/name>\n      \u003cdescription>Pequim · Fangzhuanchang Hutong, Dongcheng · 北京市东城区方砖厂胡同\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3917452,39.9367072,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Najia Xiaoguan 那家小馆\u003c/name>\n      \u003cdescription>Pequim · 10 Yong'anxili, Jianguomenwai, Chaoyang · 北京市朝阳区建国门外永安里10号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.4411247,39.906236,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Jubaoyuan 聚宝源 (Niujie)\u003c/name>\n      \u003cdescription>Pequim · Niujie Xili, Xicheng · 北京市西城区牛街西里\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3570952,39.8853572,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ King's Joy 京兆尹\u003c/name>\n      \u003cdescription>Pequim · 2 Wudaoying Hutong, Dongcheng · 北京市东城区五道营胡同2号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.409884,39.9468299,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Yaoji Chaogan 姚记炒肝 (Gulou)\u003c/name>\n      \u003cdescription>Pequim · Gulou East Street, Dongcheng (below the Drum Tower) · 北京市东城区鼓楼东大街\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3905653,39.9394536,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Fenglinge 凤临阁\u003c/name>\n      \u003cdescription>Datong · Gulou West Street, Pingcheng District (near Huayan Temple) · 山西省大同市平城区鼓楼西街\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.2905569,40.0904829,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Dongfang Xiaomian 东方削面\u003c/name>\n      \u003cdescription>Datong · Yingze Street, Pingcheng District · 山西省大同市平城区迎泽街\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.2771686,40.0876215,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Luna @ Yangshuo Village Inn 听月楼\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Moon Hill, Gaotian, Yangshuo County · 广西壮族自治区阳朔县高田镇月亮山\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4745602,24.7227397,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Chongshan Mifen 崇善米粉\u003c/name>\n      \u003cdescription>Guilin / Yangshuo · Yiren Road Pedestrian Street, Xiufeng District, Guilin · 广西壮族自治区桂林市秀峰区依仁路步行街\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.2937604,25.2780661,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Songhelou 松鹤楼 (Guanqian)\u003c/name>\n      \u003cdescription>Suzhou · 72 Taijian Lane, Guanqian, Gusu District · 江苏省苏州市姑苏区太监弄72号\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.6215161,31.3127714,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Tong De Xing 同得兴 (Jiayu Fang)\u003c/name>\n      \u003cdescription>Suzhou · 6 Jiayu Fang, Renmin Road, Gusu District · 江苏省苏州市姑苏区人民路嘉馀坊6号\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.6168809,31.3101121,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n  \u003c/Document>\n\u003c/kml>\n";
-var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa","allDays":{"en":"All days","pt":"Todos os dias"},"decOne":{"en":"open decision","pt":"decisão em aberto"},"decMany":{"en":"open decisions","pt":"decisões em aberto"},"daysLeft":{"en":"{n} days to go","pt":"Faltam {n} dias"},"daysLeft1":{"en":"1 day to go","pt":"Falta 1 dia"},"now":{"en":"Now","pt":"Agora"},"next":{"en":"Next","pt":"A seguir"},"buyPend":{"en":"{n} things left to buy","pt":"{n} compras pendentes"},"buyPend1":{"en":"1 thing left to buy","pt":"1 compra pendente"},"buyOpenN":{"en":"{n} on sale now","pt":"{n} já à venda"}};
+var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa","allDays":{"en":"All days","pt":"Todos os dias"},"decOne":{"en":"open decision","pt":"decisão em aberto"},"decMany":{"en":"open decisions","pt":"decisões em aberto"},"daysLeft":{"en":"{n} days to go","pt":"Faltam {n} dias"},"daysLeft1":{"en":"1 day to go","pt":"Falta 1 dia"},"now":{"en":"Now","pt":"Agora"},"next":{"en":"Next","pt":"A seguir"},"buyPend":{"en":"{n} things left to buy","pt":"{n} compras pendentes"},"buyPend1":{"en":"1 thing left to buy","pt":"1 compra pendente"},"buyOpenN":{"en":"{n} on sale now","pt":"{n} já à venda"},"hz":{"en":{"hanzi":"Hanzi","hzLoading":"Loading the characters…","hzLoadError":"Couldn't load the characters. Open the app through its website, with internet at least once.","hzRetry":"Try again","hzViewsAria":"Hanzi section","hzDict":"Characters","hzLab":"Combine","hzPlay":"Play","hzLevelAria":"Level","hzAll":"All","hzOther":"Others","hzMine":"Studying","hzStatStreak":"streak","hzStatXp":"XP","hzStatLearning":"studying","hzStatKnown":"mastered","hzStatWords":"words","hzSearch":"Search: 好, hao, good…","hzSearchAria":"Search characters and words","hzChars":"Characters","hzWords":"Words","hzNoResult":"Nothing found.","hzMore":"Show more","hzCount":"{n} characters","hzClose":"Close","hzBack":"Back","hzListen":"Listen","hzStrokes":"Stroke order","hzTrace":"Trace it","hzStrokeError":"Stroke order needs internet and isn't available for every character.","hzBuilt":"How it's built","hzMeaningPart":"meaning","hzSoundPart":"sound","hzWordsWith":"Words with {n}","hzInWord":"Character by character","hzKnowIt":"I know this one","hzKnown":"Mastered","hzCombineIt":"Combine","hzLabIntro":"Tap a piece, then another. If together they make a real word, it joins your collection.","hzLabPick":"Pick the first piece","hzLabLeft":"{n} more words to find with this piece","hzLabLeft1":"1 more word to find with this piece","hzLabNone":"No more words left with this piece","hzShuffle":"New pieces","hzHint":"Hint","hzClear":"Clear","hzFound":"New word!","hzFoundAgain":"You already have this one","hzNope":"{n} isn't in the HSK word list. Try another.","hzKeepGoing":"Almost: this is the start of a longer word. Keep going.","hzCollection":"My words","hzLevelDone":"You found every word at this level. Move up a level.","hzReview":"Today's review","hzReviewDue":"{n} due now","hzReviewDue1":"1 due now","hzReviewNone":"Nothing due. Come back tomorrow, or play for new characters.","hzQuiz":"Quiz","hzQuizDesc":"Meaning, pinyin, then sound: it gets harder as you learn","hzPairs":"Pairs","hzPairsDesc":"Match each character to its meaning, against the clock","hzBuild":"Build the word","hzBuildDesc":"See the meaning, assemble the characters","hzBest":"Best: {n}s","hzNewChar":"New character","hzGotIt":"Got it","hzWhichMeaning":"What does it mean?","hzWhichPinyin":"How is it pronounced?","hzWhichChar":"Which character is this?","hzWhichSound":"Which character did you hear?","hzNext":"Next","hzExit":"Exit","hzPlayAgain":"Play again","hzMenu":"Back to games","hzResult":"{n} correct","hzResult1":"1 correct","hzTime":"{n}s","hzMistakes":"{n} mistakes","hzMistakes1":"1 mistake","hzToReview":"Worth another look","hzBuildAsk":"Assemble this word","hzCredits":"Data: Make Me a Hanzi (LGPL), complete-hsk-vocabulary (MIT), CC-CEDICT (CC BY-SA). Strokes: Hanzi Writer.","hzLv7":"HSK 7-9"},"pt":{"hanzi":"Hanzi","hzLoading":"Carregando os caracteres…","hzLoadError":"Não deu para carregar os caracteres. Abra o app pelo site, com internet pelo menos uma vez.","hzRetry":"Tentar de novo","hzViewsAria":"Seção de hanzi","hzDict":"Caracteres","hzLab":"Combinar","hzPlay":"Jogar","hzLevelAria":"Nível","hzAll":"Todos","hzOther":"Outros","hzMine":"Estudando","hzStatStreak":"sequência","hzStatXp":"XP","hzStatLearning":"estudando","hzStatKnown":"dominados","hzStatWords":"palavras","hzSearch":"Buscar: 好, hao, bom…","hzSearchAria":"Buscar caracteres e palavras","hzChars":"Caracteres","hzWords":"Palavras","hzNoResult":"Nada encontrado.","hzMore":"Mostrar mais","hzCount":"{n} caracteres","hzClose":"Fechar","hzBack":"Voltar","hzListen":"Ouvir","hzStrokes":"Ordem dos traços","hzTrace":"Traçar","hzStrokeError":"Os traços precisam de internet e não existem para todo caractere.","hzBuilt":"Como se forma","hzMeaningPart":"sentido","hzSoundPart":"som","hzWordsWith":"Palavras com {n}","hzInWord":"Caractere por caractere","hzKnowIt":"Já sei este","hzKnown":"Dominado","hzCombineIt":"Combinar","hzLabIntro":"Toque numa peça e depois em outra. Se juntas formam uma palavra de verdade, ela entra na sua coleção.","hzLabPick":"Escolha a primeira peça","hzLabLeft":"Faltam {n} palavras com esta peça","hzLabLeft1":"Falta 1 palavra com esta peça","hzLabNone":"Não restam palavras com esta peça","hzShuffle":"Novas peças","hzHint":"Dica","hzClear":"Limpar","hzFound":"Palavra nova!","hzFoundAgain":"Você já tem esta","hzNope":"{n} não está na lista de palavras do HSK. Tente outra.","hzKeepGoing":"Quase: isto é o começo de uma palavra maior. Continue.","hzCollection":"Minhas palavras","hzLevelDone":"Você achou todas as palavras deste nível. Suba de nível.","hzReview":"Revisão de hoje","hzReviewDue":"{n} para revisar agora","hzReviewNone":"Nada para revisar. Volte amanhã, ou jogue para ver caracteres novos.","hzQuiz":"Quiz","hzQuizDesc":"Sentido, pinyin e depois som: fica mais difícil conforme você aprende","hzPairs":"Pares","hzPairsDesc":"Ligue cada caractere ao sentido, contra o relógio","hzBuild":"Monte a palavra","hzBuildDesc":"Veja o sentido e monte os caracteres","hzBest":"Recorde: {n}s","hzNewChar":"Caractere novo","hzGotIt":"Entendi","hzWhichMeaning":"O que significa?","hzWhichPinyin":"Como se pronuncia?","hzWhichChar":"Qual é o caractere?","hzWhichSound":"Qual caractere você ouviu?","hzNext":"Próximo","hzExit":"Sair","hzPlayAgain":"Jogar de novo","hzMenu":"Voltar aos jogos","hzResult":"{n} acertos","hzResult1":"1 acerto","hzTime":"{n}s","hzMistakes":"{n} erros","hzMistakes1":"1 erro","hzToReview":"Vale rever","hzBuildAsk":"Monte esta palavra","hzCredits":"Dados: Make Me a Hanzi (LGPL), complete-hsk-vocabulary (MIT), CC-CEDICT (CC BY-SA). Traços: Hanzi Writer. Sem tradução revisada, o significado aparece em inglês.","hzLv7":"HSK 7-9"}}};
 
 (function () {
   function q(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -4782,6 +4941,7 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
       tdNow();
       buyRefresh();
       if (stRoot) { stCounts(); stRender(true); }
+      hzLangChanged();
       if (mapInited) renderMarkers();
     });
   });
@@ -4800,6 +4960,7 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     // No celular a barra de abas é um carrossel: a aba escolhida pode estar meio
     // fora da tela, e sem isto ela fica selecionada num lugar que não se vê.
     try { t.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) { /* navegador antigo: sem rolagem suave, nada quebra */ }
+    if (name === 'hanzi') hzOpen();
     if (name === 'map') {
       initMap();
       if (lmap) setTimeout(function () { lmap.invalidateSize(); renderMarkers(); }, 60);
@@ -5480,6 +5641,934 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
       else if (ev.key === 'ArrowLeft') stMark(false);
     });
     stCounts();
+  }
+
+
+  // ---------- Hanzi tab: core ----------
+  var hzRoot = document.getElementById("hanzi");
+  var HZ_KEY = "boutrip-hanzi", HZ_CACHE = "boutrip-hanzi-data";
+  var HZ_INTERVALS = [0, 1, 3, 7, 14, 30], HZ_KNOWN_BOX = 3, HZ_MAX_BOX = 5, HZ_XP_RIGHT = 5, HZ_XP_WORD = 10;
+  var HZ_OTHER = 8, HZ_LEVELS = [1, 2, 3, 4, 5, 6, 7, HZ_OTHER];
+  var hzDb = null, hzState = load(HZ_KEY), hzLoading = false, hzRenderers = {};
+  ["srs", "words", "best"].forEach(function (key) { if (!hzState[key]) hzState[key] = {}; });
+
+  function hzT(key, count) {
+    var strings = TRIP_I18N.hz[curLang()] || TRIP_I18N.hz.en;
+    var finalKey = count === 1 && strings[key + "1"] ? key + "1" : key;
+    return String(strings[finalKey] === undefined ? TRIP_I18N.hz.en[finalKey] : strings[finalKey]).replace("{n}", count);
+  }
+  function hzEl(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function hzBtn(cls, text, onClick) {
+    var node = hzEl("button", cls, text);
+    node.type = "button";
+    node.addEventListener("click", onClick);
+    return node;
+  }
+  function hzHan(tag, cls, text) {
+    var node = hzEl(tag, cls, text);
+    node.lang = "zh-CN";
+    return node;
+  }
+  function hzPane(name) { return hzRoot.querySelector("[data-hzpane=" + name + "]"); }
+  function hzShuffle(list) {
+    var copy = list.slice();
+    for (var pos = copy.length - 1; pos > 0; pos--) {
+      var other = Math.floor(Math.random() * (pos + 1)), held = copy[pos];
+      copy[pos] = copy[other];
+      copy[other] = held;
+    }
+    return copy;
+  }
+  function hzMeaning(entry) { return (curLang() === "pt" && entry.pt) || entry.en; }
+  function hzPlain(text) {
+    return String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/v/g, "u");
+  }
+  function hzLevelName(level) {
+    if (level === HZ_OTHER) return hzT("hzOther");
+    return level === 7 ? hzT("hzLv7") : "HSK " + level;
+  }
+
+  // ---------- data ----------
+  function hzIndex(raw) {
+    var db = { chars: [], byChar: {}, words: [], byWord: {}, charWords: {}, prefixes: {} };
+    raw.chars.forEach(function (row) {
+      var entry = { ch: row[0], py: row[1], en: row[2], lv: row[3], rad: row[4], parts: row[5], kind: row[6], hint: row[7], pt: row[8] };
+      db.byChar[entry.ch] = entry;
+      if (entry.lv > 0) db.chars.push(entry);
+    });
+    raw.words.forEach(function (row) {
+      var word = { w: row[0], py: row[1], en: row[2], lv: row[3], pt: row[4], chars: Array.from(row[0]) };
+      db.words.push(word);
+      db.byWord[word.w] = word;
+      word.chars.forEach(function (ch, pos) {
+        if (word.chars.indexOf(ch) === pos) (db.charWords[ch] = db.charWords[ch] || []).push(word);
+        if (pos < word.chars.length - 1) db.prefixes[word.chars.slice(0, pos + 1).join("")] = true;
+      });
+    });
+    return db;
+  }
+  function hzFetch(url) {
+    if (!window.caches) return fetch(url);
+    return caches.open(HZ_CACHE).then(function (cache) {
+      return cache.match(url).then(function (hit) {
+        if (hit) return hit;
+        return fetch(url).then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return cache.keys().then(function (old) {
+            return Promise.all(old.map(function (req) { return cache.delete(req); }));
+          }).then(function () { return cache.put(url, res.clone()); }).then(function () { return res; });
+        });
+      });
+    }).catch(function () { return fetch(url); });
+  }
+  function hzLoadFailed(err) {
+    hzLoading = false;
+    if (window.console) console.warn("Hanzi data failed to load", err);
+    hzRoot.querySelector(".hz-load-msg").textContent = hzT("hzLoadError");
+    hzRoot.querySelector(".hz-retry").hidden = false;
+  }
+  function hzOpen() {
+    if (!hzRoot || hzDb || hzLoading) return;
+    hzLoading = true;
+    hzRoot.querySelector(".hz-load-msg").textContent = hzT("hzLoading");
+    hzRoot.querySelector(".hz-retry").hidden = true;
+    hzFetch(hzRoot.getAttribute("data-src")).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function (raw) {
+      hzDb = hzIndex(raw);
+      hzLoading = false;
+      hzRoot.querySelector(".hz-load").hidden = true;
+      hzRoot.querySelector(".hz-app").hidden = false;
+      hzRefresh();
+    }).catch(hzLoadFailed);
+  }
+
+  // ---------- progress: Leitner boxes, one promotion per review date ----------
+  function hzSave() { save(HZ_KEY, hzState); }
+  function hzAddDays(iso, days) {
+    var date = new Date(iso + "T12:00:00");
+    date.setDate(date.getDate() + days);
+    return isoOf(date);
+  }
+  function hzTouchStreak() {
+    var today = isoOf(new Date());
+    if (hzState.day === today) return;
+    hzState.streak = hzState.day === hzAddDays(today, -1) ? (hzState.streak || 0) + 1 : 1;
+    hzState.day = today;
+  }
+  function hzBox(key) { return hzState.srs[key] ? hzState.srs[key][0] : -1; }
+  function hzIsDue(key) { return !!hzState.srs[key] && hzState.srs[key][1] <= isoOf(new Date()); }
+  function hzGrade(key, correct) {
+    var today = isoOf(new Date()), item = hzState.srs[key];
+    var box = item ? item[0] : 0, wasDue = !item || item[1] <= today;
+    if (correct) { if (wasDue) box = Math.min(box + 1, HZ_MAX_BOX); } else box = Math.max(box - 1, 0);
+    var nextReview = correct && !wasDue ? item[1] : hzAddDays(today, correct ? HZ_INTERVALS[box] : 0);
+    hzState.srs[key] = [box, nextReview];
+    if (correct) hzState.xp = (hzState.xp || 0) + HZ_XP_RIGHT;
+    hzTouchStreak();
+    hzSave();
+  }
+  function hzSetKnown(key) {
+    var today = isoOf(new Date());
+    hzState.srs[key] = [HZ_KNOWN_BOX, hzAddDays(today, HZ_INTERVALS[HZ_KNOWN_BOX])];
+    hzSave();
+  }
+  function hzDueKeys() {
+    return Object.keys(hzState.srs).filter(hzIsDue);
+  }
+
+  // ---------- shell ----------
+  function hzStat(value, label) {
+    var cell = hzEl("div", "hz-stat");
+    cell.appendChild(hzEl("b", "", String(value)));
+    cell.appendChild(hzEl("span", "", label));
+    return cell;
+  }
+  function hzStats() {
+    var box = hzRoot.querySelector(".hz-stats"), keys = Object.keys(hzState.srs), known = 0;
+    keys.forEach(function (key) { if (hzState.srs[key][0] >= HZ_KNOWN_BOX) known++; });
+    box.innerHTML = "";
+    box.appendChild(hzStat(hzState.streak || 0, hzT("hzStatStreak")));
+    box.appendChild(hzStat(hzState.xp || 0, hzT("hzStatXp")));
+    box.appendChild(hzStat(keys.length - known, hzT("hzStatLearning")));
+    box.appendChild(hzStat(known, hzT("hzStatKnown")));
+    box.appendChild(hzStat(Object.keys(hzState.words).length, hzT("hzStatWords")));
+  }
+  function hzGo(name) {
+    q(".hz-view", hzRoot).forEach(function (btn) { btn.setAttribute("aria-pressed", String(btn.getAttribute("data-hzgo") === name)); });
+    q(".hz-pane", hzRoot).forEach(function (pane) { pane.hidden = pane.getAttribute("data-hzpane") !== name; });
+    hzState.view = name;
+    hzSave();
+    hzRefresh();
+  }
+  function hzRefresh() {
+    if (!hzRoot || !hzDb) return;
+    hzStats();
+    var current = hzState.view || "dict";
+    q(".hz-view", hzRoot).forEach(function (btn) { btn.setAttribute("aria-pressed", String(btn.getAttribute("data-hzgo") === current)); });
+    q(".hz-pane", hzRoot).forEach(function (pane) { pane.hidden = pane.getAttribute("data-hzpane") !== current; });
+    if (hzRenderers[current]) hzRenderers[current]();
+  }
+  // A language switch mid-game would mix languages: only idle panes redraw.
+  function hzLangChanged() {
+    if (!hzRoot || !hzDb || (hzGame && !hzGame.over && hzState.view === "play")) return;
+    hzRefresh();
+  }
+  function hzLevelChips(selected, levels, onPick) {
+    var row = hzEl("div", "hz-chips");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", hzT("hzLevelAria"));
+    levels.forEach(function (level) {
+      var label = level === "all" ? hzT("hzAll") : level === "mine" ? hzT("hzMine") : hzLevelName(level);
+      var chip = hzBtn("hz-chip", label, function () { onPick(level); });
+      chip.setAttribute("aria-pressed", String(level === selected));
+      row.appendChild(chip);
+    });
+    return row;
+  }
+  function hzSayBtn(text, cls) {
+    var btn = hzBtn("say-btn " + (cls || ""), "🔊", function (ev) { ev.stopPropagation(); sayLocal(text); });
+    btn.setAttribute("aria-label", hzT("hzListen"));
+    btn.hidden = !canSpeak;
+    return btn;
+  }
+  if (hzRoot) {
+    q(".hz-view", hzRoot).forEach(function (btn) {
+      btn.addEventListener("click", function () { hzGo(btn.getAttribute("data-hzgo")); });
+    });
+    hzRoot.querySelector(".hz-retry").addEventListener("click", hzOpen);
+  }
+
+  // ---------- Hanzi tab: dictionary ----------
+  var HZ_PAGE = 120, HZ_SEARCH_WORDS = 40, HZ_SHEET_WORDS = 14, HZ_WRITER_URL = "https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js", HZ_WRITER_SIZE = 168;
+  var hzDict = { level: 1, query: "", shown: HZ_PAGE }, hzSearchTimer = null, hzSheetStack = [], hzWriterReady = null;
+
+  function hzStateClass(key) {
+    var box = hzBox(key);
+    return box < 0 ? "" : box >= HZ_KNOWN_BOX ? " is-known" : " is-learning";
+  }
+  function hzListed() {
+    if (hzDict.level === "mine") return hzDb.chars.filter(function (entry) { return !!hzState.srs[entry.ch]; });
+    if (hzDict.level === "all") return hzDb.chars;
+    return hzDb.chars.filter(function (entry) { return entry.lv === hzDict.level; });
+  }
+  function hzLatin(query) { return hzPlain(query).replace(/[^a-z ]/g, "").trim(); }
+  function hzMeaningMatchers(latin) {
+    return { whole: new RegExp("(^|[^a-z])" + latin + "([^a-z]|$)"), start: new RegExp("(^|[^a-z])" + latin) };
+  }
+  function hzScoreChar(entry, latin, match) {
+    var readings = hzPlain(entry.py).split(", "), meaning = hzPlain(hzMeaning(entry) + " " + entry.en);
+    if (readings.indexOf(latin) >= 0) return 0;
+    if (match.whole.test(meaning)) return 1;
+    if (readings.some(function (reading) { return reading.indexOf(latin) === 0; })) return 2;
+    return match.start.test(meaning) ? 3 : -1;
+  }
+  function hzSearchChars(query) {
+    var han = Array.from(query).filter(function (ch) { return !!hzDb.byChar[ch]; });
+    if (han.length) return han.filter(function (ch, pos) { return han.indexOf(ch) === pos; }).map(function (ch) { return hzDb.byChar[ch]; });
+    var latin = hzLatin(query), buckets = [[], [], [], []];
+    if (!latin) return [];
+    var match = hzMeaningMatchers(latin);
+    hzDb.chars.forEach(function (entry) {
+      var score = hzScoreChar(entry, latin, match);
+      if (score >= 0) buckets[score].push(entry);
+    });
+    return buckets[0].concat(buckets[1], buckets[2], buckets[3]);
+  }
+  function hzScoreWord(word, latin, match) {
+    if (hzPlain(word.py).replace(/ /g, "").indexOf(latin.replace(/ /g, "")) === 0) return 0;
+    var meaning = hzPlain(hzMeaning(word) + " " + word.en);
+    if (match.whole.test(meaning)) return 1;
+    return match.start.test(meaning) ? 2 : -1;
+  }
+  function hzSearchWords(query) {
+    var latin = hzLatin(query), buckets = [[], [], []], exact = hzDb.words.filter(function (word) { return word.w.indexOf(query) >= 0; });
+    if (exact.length || !latin) return exact.slice(0, HZ_SEARCH_WORDS);
+    var match = hzMeaningMatchers(latin);
+    hzDb.words.forEach(function (word) {
+      var score = hzScoreWord(word, latin, match);
+      if (score >= 0) buckets[score].push(word);
+    });
+    return buckets[0].concat(buckets[1], buckets[2]).slice(0, HZ_SEARCH_WORDS);
+  }
+  function hzTile(entry) {
+    var tile = hzBtn("hz-tile" + hzStateClass(entry.ch), "", function () { hzSheetOpen(["c", entry.ch], true); });
+    tile.appendChild(hzHan("span", "hz-tile-ch", entry.ch));
+    tile.appendChild(hzEl("span", "hz-tile-py", entry.py.split(", ")[0]));
+    return tile;
+  }
+  function hzWordRow(word) {
+    var row = hzBtn("hz-word" + (hzState.words[word.w] ? " is-found" : ""), "", function () { hzSheetOpen(["w", word.w], !hzSheetStack.length); });
+    row.appendChild(hzHan("span", "hz-word-w", word.w));
+    var info = hzEl("span", "hz-word-info");
+    info.appendChild(hzEl("span", "hz-word-py", word.py));
+    info.appendChild(hzEl("span", "hz-word-tr", hzMeaning(word)));
+    row.appendChild(info);
+    return row;
+  }
+  function hzGrid(list, limit) {
+    var grid = hzEl("div", "hz-grid");
+    list.slice(0, limit).forEach(function (entry) { grid.appendChild(hzTile(entry)); });
+    return grid;
+  }
+  function hzResults(box) {
+    var query = hzDict.query.trim();
+    box.innerHTML = "";
+    var chars = query ? hzSearchChars(query) : hzListed(), words = query ? hzSearchWords(query) : [];
+    if (query && chars.length) box.appendChild(hzEl("h3", "hz-h", hzT("hzChars")));
+    if (!query) box.appendChild(hzEl("p", "hz-count", hzT("hzCount", chars.length)));
+    box.appendChild(hzGrid(chars, hzDict.shown));
+    if (chars.length > hzDict.shown) box.appendChild(hzBtn("st-btn hz-more", hzT("hzMore"), function () { hzDict.shown += HZ_PAGE; hzResults(box); }));
+    if (words.length) {
+      box.appendChild(hzEl("h3", "hz-h", hzT("hzWords")));
+      words.forEach(function (word) { box.appendChild(hzWordRow(word)); });
+    }
+    if (query && !chars.length && !words.length) box.appendChild(hzEl("p", "hz-empty", hzT("hzNoResult")));
+  }
+  function hzRenderDict() {
+    var pane = hzPane("dict"), results = hzEl("div", "hz-results"), input = hzEl("input", "hz-search");
+    pane.innerHTML = "";
+    input.type = "search";
+    input.value = hzDict.query;
+    input.placeholder = hzT("hzSearch");
+    input.setAttribute("aria-label", hzT("hzSearchAria"));
+    input.addEventListener("input", function () {
+      clearTimeout(hzSearchTimer);
+      hzSearchTimer = setTimeout(function () { hzDict.query = input.value; hzDict.shown = HZ_PAGE; hzResults(results); }, 140);
+    });
+    pane.appendChild(input);
+    pane.appendChild(hzLevelChips(hzDict.level, HZ_LEVELS.concat(["all", "mine"]), function (level) {
+      hzDict.level = level; hzDict.query = ""; hzDict.shown = HZ_PAGE; hzRenderDict();
+    }));
+    pane.appendChild(results);
+    hzResults(results);
+  }
+  hzRenderers.dict = hzRenderDict;
+
+  // ---------- detail sheet ----------
+  function hzSheet() { return hzRoot.querySelector(".hz-sheet"); }
+  function hzSheetOpen(target, reset) {
+    if (reset) hzSheetStack = [];
+    hzSheetStack.push(target);
+    hzSheetDraw();
+    if (!hzSheet().open) hzSheet().showModal();
+  }
+  function hzSheetBar(sheet) {
+    var bar = hzEl("div", "hz-sheet-bar");
+    if (hzSheetStack.length > 1) bar.appendChild(hzBtn("td-act", "← " + hzT("hzBack"), function () { hzSheetStack.pop(); hzSheetDraw(); }));
+    bar.appendChild(hzBtn("td-act hz-sheet-x", "✕ " + hzT("hzClose"), function () { sheet.close(); }));
+    return bar;
+  }
+  function hzSheetDraw() {
+    var sheet = hzSheet(), target = hzSheetStack[hzSheetStack.length - 1];
+    sheet.innerHTML = "";
+    sheet.appendChild(hzSheetBar(sheet));
+    sheet.appendChild(target[0] === "c" ? hzCharBody(hzDb.byChar[target[1]]) : hzWordBody(hzDb.byWord[target[1]]));
+    sheet.scrollTop = 0;
+  }
+  function hzPartChip(ch, label) {
+    var part = hzDb.byChar[ch], chip = hzBtn("hz-part", "", function () { if (part) hzSheetOpen(["c", ch]); });
+    chip.disabled = !part;
+    chip.appendChild(hzHan("b", "", ch));
+    var text = part ? [part.py.split(", ")[0], hzMeaning(part)].filter(Boolean).join(" · ") : "";
+    chip.appendChild(hzEl("span", "", (label ? label + ": " : "") + text));
+    return chip;
+  }
+  function hzBuiltBlock(entry) {
+    var parts = Array.from(entry.parts), block = hzEl("div", "hz-block");
+    if (!parts.length && !entry.hint) return block;
+    block.appendChild(hzEl("h3", "hz-h", hzT("hzBuilt")));
+    if (entry.hint) block.appendChild(hzEl("p", "hz-hint", entry.hint));
+    var row = hzEl("div", "hz-parts");
+    parts.forEach(function (ch, pos) {
+      var label = entry.kind === "p" ? hzT(pos === 0 ? "hzMeaningPart" : "hzSoundPart") : "";
+      row.appendChild(hzPartChip(ch, label));
+    });
+    block.appendChild(row);
+    return block;
+  }
+  function hzWordsBlock(entry) {
+    var words = hzDb.charWords[entry.ch] || [], block = hzEl("div", "hz-block");
+    if (!words.length) return block;
+    block.appendChild(hzEl("h3", "hz-h", hzT("hzWordsWith", entry.ch)));
+    words.slice(0, HZ_SHEET_WORDS).forEach(function (word) { block.appendChild(hzWordRow(word)); });
+    return block;
+  }
+  function hzCharActions(entry) {
+    var row = hzEl("div", "hz-sheet-acts"), mastered = hzBox(entry.ch) >= HZ_KNOWN_BOX;
+    var know = hzBtn("st-btn hz-know", mastered ? "✓ " + hzT("hzKnown") : hzT("hzKnowIt"), function () {
+      hzSetKnown(entry.ch); hzStats(); hzSheetDraw();
+    });
+    know.disabled = mastered;
+    row.appendChild(know);
+    if (hzDb.charWords[entry.ch]) row.appendChild(hzBtn("st-btn", "🧪 " + hzT("hzCombineIt"), function () {
+      hzSheet().close(); hzLabStartWith(entry.ch);
+    }));
+    return row;
+  }
+  function hzStrokeBox(entry) {
+    var wrap = hzEl("div", "hz-strokes"), stage = hzHan("div", "hz-stage", entry.ch), note = hzEl("p", "hz-stroke-note");
+    var acts = hzEl("div", "hz-stroke-acts");
+    acts.appendChild(hzSayBtn(entry.ch));
+    acts.appendChild(hzBtn("td-act", hzT("hzStrokes"), function () { hzStrokePlay(entry.ch, stage, note, false); }));
+    acts.appendChild(hzBtn("td-act", hzT("hzTrace"), function () { hzStrokePlay(entry.ch, stage, note, true); }));
+    wrap.appendChild(stage);
+    wrap.appendChild(acts);
+    wrap.appendChild(note);
+    return wrap;
+  }
+  function hzCharBody(entry) {
+    var body = hzEl("div", "hz-sheet-body");
+    body.appendChild(hzStrokeBox(entry));
+    body.appendChild(hzEl("p", "hz-big-py", entry.py));
+    body.appendChild(hzEl("p", "hz-big-tr", hzMeaning(entry)));
+    if (entry.lv > 0) body.appendChild(hzEl("p", "hz-tag", hzLevelName(entry.lv)));
+    body.appendChild(hzCharActions(entry));
+    body.appendChild(hzBuiltBlock(entry));
+    body.appendChild(hzWordsBlock(entry));
+    return body;
+  }
+  function hzWordBody(word) {
+    var body = hzEl("div", "hz-sheet-body"), head = hzEl("div", "hz-word-head"), block = hzEl("div", "hz-block"), row = hzEl("div", "hz-parts");
+    head.appendChild(hzHan("div", "hz-big-w", word.w));
+    head.appendChild(hzSayBtn(word.w));
+    body.appendChild(head);
+    body.appendChild(hzEl("p", "hz-big-py", word.py));
+    body.appendChild(hzEl("p", "hz-big-tr", hzMeaning(word)));
+    body.appendChild(hzEl("p", "hz-tag", hzLevelName(word.lv)));
+    block.appendChild(hzEl("h3", "hz-h", hzT("hzInWord")));
+    word.chars.forEach(function (ch) { row.appendChild(hzPartChip(ch, "")); });
+    block.appendChild(row);
+    body.appendChild(block);
+    return body;
+  }
+  function hzWriterLoad() {
+    if (hzWriterReady) return hzWriterReady;
+    hzWriterReady = new Promise(function (resolve, reject) {
+      var tag = document.createElement("script");
+      tag.src = HZ_WRITER_URL;
+      tag.onload = function () { resolve(window.HanziWriter); };
+      tag.onerror = function () { hzWriterReady = null; reject(new Error("hanzi-writer failed to load")); };
+      document.head.appendChild(tag);
+    });
+    return hzWriterReady;
+  }
+  function hzStrokeFail(stage, ch, note) {
+    stage.textContent = ch;
+    note.textContent = hzT("hzStrokeError");
+  }
+  function hzStrokePlay(ch, stage, note, trace) {
+    var css = getComputedStyle(document.documentElement);
+    note.textContent = "";
+    hzWriterLoad().then(function (Writer) {
+      stage.innerHTML = "";
+      var writer = Writer.create(stage, ch, {
+        width: HZ_WRITER_SIZE, height: HZ_WRITER_SIZE, padding: 8, showCharacter: false, showOutline: true,
+        strokeColor: css.getPropertyValue("--text").trim(), outlineColor: css.getPropertyValue("--border-strong").trim(),
+        highlightColor: css.getPropertyValue("--accent").trim(), drawingColor: css.getPropertyValue("--accent").trim(),
+        strokeAnimationSpeed: 1.4, delayBetweenStrokes: 180, onLoadCharDataError: function () { hzStrokeFail(stage, ch, note); }
+      });
+      if (trace) writer.quiz(); else writer.animateCharacter();
+    }).catch(function () { hzStrokeFail(stage, ch, note); });
+  }
+  if (hzRoot) hzSheet().addEventListener("close", function () { hzSheetStack = []; });
+
+  // ---------- Hanzi tab: combine lab ----------
+  var HZ_TRAY = 12, HZ_PARTNERS = 5, HZ_COLLECTION_SHOWN = 60;
+  var hzLab = { seq: [], tray: [], msg: "", msgKind: "", found: null, hint: "", wrong: "" };
+
+  function hzLevel() { return hzState.level || 1; }
+  function hzLabWords() { return hzDb.words.filter(function (word) { return word.lv <= hzLevel(); }); }
+  function hzOpenWords() { return hzLabWords().filter(function (word) { return !hzState.words[word.w]; }); }
+  function hzUnique(list) { return list.filter(function (item, pos) { return list.indexOf(item) === pos; }); }
+  function hzRandomPieces(count, excluded) {
+    var open = hzOpenWords(), pool = [];
+    hzShuffle(open.length ? open : hzLabWords()).slice(0, count * 2).forEach(function (word) { pool = pool.concat(word.chars); });
+    return hzUnique(pool).filter(function (ch) { return excluded.indexOf(ch) < 0; }).slice(0, count);
+  }
+  // Characters that continue the sequence in hand, from words still to find.
+  function hzPartners(seq) {
+    var prefix = seq.join(""), size = seq.length, partners = [];
+    hzOpenWords().forEach(function (word) {
+      if (word.w.indexOf(prefix) === 0 && word.chars.length > size) partners.push(word.chars[size]);
+      if (size === 1 && word.chars.length === 2 && word.chars[1] === seq[0]) partners.push(word.chars[0]);
+    });
+    return hzUnique(partners);
+  }
+  function hzWordsLeft(ch) {
+    return hzOpenWords().filter(function (word) { return word.chars.indexOf(ch) >= 0; }).length;
+  }
+  function hzLabDeal() {
+    var partners = hzLab.seq.length ? hzShuffle(hzPartners(hzLab.seq)).slice(0, HZ_PARTNERS) : [];
+    var fill = hzRandomPieces(HZ_TRAY - partners.length, partners.concat(hzLab.seq));
+    hzLab.tray = hzShuffle(partners.concat(fill));
+    hzLab.hint = "";
+    hzLab.wrong = "";
+  }
+  function hzLabSelect(ch) {
+    hzLab.seq = [ch];
+    hzLab.found = null;
+    hzLab.msg = "";
+    hzLabDeal();
+    hzRenderLab();
+  }
+  function hzLabStartWith(ch) {
+    hzState.view = "lab";
+    hzLabSelect(ch);
+    hzGo("lab");
+  }
+  function hzLabFound(word) {
+    var isNew = !hzState.words[word.w];
+    if (isNew) {
+      hzState.words[word.w] = 1;
+      hzState.xp = (hzState.xp || 0) + HZ_XP_WORD;
+      hzTouchStreak();
+      hzSave();
+    }
+    sayLocal(word.w);
+    hzLab.found = { word: word, isNew: isNew };
+    hzLab.msg = "";
+    hzLab.seq = hzWordsLeft(hzLab.seq[0]) ? [hzLab.seq[0]] : [];
+    hzLabDeal();
+    hzStats();
+  }
+  function hzLabTry(ch) {
+    var attempt = hzLab.seq.concat([ch]), joined = attempt.join(""), flipped = ch + hzLab.seq[0];
+    hzLab.found = null;
+    if (hzDb.byWord[joined]) hzLabFound(hzDb.byWord[joined]);
+    else if (attempt.length === 2 && hzDb.byWord[flipped]) hzLabFound(hzDb.byWord[flipped]);
+    else if (hzDb.prefixes[joined] && hzPartners(attempt).length) {
+      hzLab.seq = attempt;
+      hzLab.msg = hzT("hzKeepGoing");
+      hzLab.msgKind = "go";
+      hzLabDeal();
+    } else {
+      hzLab.msg = hzT("hzNope", joined);
+      hzLab.msgKind = "no";
+      hzLab.wrong = ch;
+    }
+    hzRenderLab();
+  }
+  function hzLabTap(ch) {
+    if (hzLab.seq.length) hzLabTry(ch); else hzLabSelect(ch);
+  }
+  function hzLabHint() {
+    var partners = hzLab.seq.length ? hzPartners(hzLab.seq) : [];
+    var inTray = partners.filter(function (ch) { return hzLab.tray.indexOf(ch) >= 0; });
+    hzLab.hint = inTray.length ? inTray[Math.floor(Math.random() * inTray.length)] : "";
+    hzRenderLab();
+  }
+  function hzLabClear() {
+    hzLab.seq = []; hzLab.found = null; hzLab.msg = "";
+    hzLabDeal();
+    hzRenderLab();
+  }
+  function hzLabBench() {
+    var bench = hzEl("div", "hz-bench");
+    hzLab.seq.forEach(function (ch) { bench.appendChild(hzHan("span", "hz-slot is-full", ch)); });
+    bench.appendChild(hzEl("span", "hz-slot", "?"));
+    return bench;
+  }
+  function hzLabStatus() {
+    if (!hzLab.seq.length) return hzT(hzOpenWords().length ? "hzLabPick" : "hzLevelDone");
+    var left = hzWordsLeft(hzLab.seq[0]);
+    return left ? hzT("hzLabLeft", left) : hzT("hzLabNone");
+  }
+  function hzLabResult() {
+    var found = hzLab.found, card = hzBtn("hz-found", "", function () { hzSheetOpen(["w", found.word.w], true); });
+    card.appendChild(hzEl("span", "hz-found-tag", hzT(found.isNew ? "hzFound" : "hzFoundAgain")));
+    card.appendChild(hzHan("span", "hz-found-w", found.word.w));
+    card.appendChild(hzEl("span", "hz-found-py", found.word.py));
+    card.appendChild(hzEl("span", "hz-found-tr", hzMeaning(found.word)));
+    return card;
+  }
+  function hzLabTrayNode() {
+    var tray = hzEl("div", "hz-tray");
+    hzLab.tray.forEach(function (ch) {
+      var entry = hzDb.byChar[ch], cls = "hz-piece" + (ch === hzLab.hint ? " is-hint" : "") + (ch === hzLab.wrong ? " is-wrong" : "");
+      var piece = hzBtn(cls, "", function () { hzLabTap(ch); });
+      piece.appendChild(hzHan("span", "hz-piece-ch", ch));
+      piece.appendChild(hzEl("span", "hz-piece-py", entry ? entry.py.split(", ")[0] : ""));
+      tray.appendChild(piece);
+    });
+    return tray;
+  }
+  function hzLabCollection() {
+    var keys = Object.keys(hzState.words).reverse(), box = hzEl("div", "hz-block");
+    if (!keys.length) return box;
+    box.appendChild(hzEl("h3", "hz-h", hzT("hzCollection") + " · " + keys.length));
+    var list = hzEl("div", "hz-collection");
+    keys.slice(0, HZ_COLLECTION_SHOWN).forEach(function (key) {
+      var chip = hzHan("button", "hz-chip", key);
+      chip.type = "button";
+      chip.addEventListener("click", function () { hzSheetOpen(["w", key], true); });
+      list.appendChild(chip);
+    });
+    box.appendChild(list);
+    return box;
+  }
+  function hzLabTools() {
+    var tools = hzEl("div", "hz-tools");
+    tools.appendChild(hzBtn("td-act", "🔀 " + hzT("hzShuffle"), function () { hzLabDeal(); hzRenderLab(); }));
+    if (hzLab.seq.length) {
+      tools.appendChild(hzBtn("td-act", "💡 " + hzT("hzHint"), hzLabHint));
+      tools.appendChild(hzBtn("td-act", "✕ " + hzT("hzClear"), hzLabClear));
+    }
+    return tools;
+  }
+  function hzRenderLab() {
+    var pane = hzPane("lab");
+    if (!hzLab.tray.length) hzLabDeal();
+    pane.innerHTML = "";
+    pane.appendChild(hzEl("p", "bc-intro", hzT("hzLabIntro")));
+    pane.appendChild(hzLevelChips(hzLevel(), HZ_LEVELS.slice(0, 7), function (level) {
+      hzState.level = level; hzSave(); hzLab.seq = []; hzLab.found = null; hzLab.msg = ""; hzLabDeal(); hzRenderLab();
+    }));
+    pane.appendChild(hzLabBench());
+    pane.appendChild(hzEl("p", "hz-status", hzLabStatus()));
+    if (hzLab.found) pane.appendChild(hzLabResult());
+    var message = hzEl("p", "hz-msg is-" + hzLab.msgKind, hzLab.msg);
+    message.setAttribute("role", "status");
+    pane.appendChild(message);
+    pane.appendChild(hzLabTrayNode());
+    pane.appendChild(hzLabTools());
+    pane.appendChild(hzLabCollection());
+  }
+  hzRenderers.lab = hzRenderLab;
+
+  // ---------- Hanzi tab: quiz ----------
+  var HZ_ROUND = 10, HZ_NEW_PER_ROUND = 4, HZ_CHOICES = 4, HZ_AUTO_NEXT_MS = 800;
+  var hzGame = null;
+
+  function hzLevelChars() { return hzDb.chars.filter(function (entry) { return entry.lv === hzLevel(); }); }
+  function hzPickRound() {
+    var pool = hzLevelChars(), due = [], fresh = [], seen = [];
+    pool.forEach(function (entry) {
+      if (hzIsDue(entry.ch)) due.push(entry);
+      else if (!hzState.srs[entry.ch]) fresh.push(entry);
+      else seen.push(entry);
+    });
+    var picked = hzShuffle(due).slice(0, HZ_ROUND);
+    picked = picked.concat(fresh.slice(0, Math.min(HZ_NEW_PER_ROUND, HZ_ROUND - picked.length)));
+    picked = picked.concat(hzShuffle(seen).slice(0, HZ_ROUND - picked.length));
+    return hzShuffle(picked.concat(fresh.slice(HZ_NEW_PER_ROUND, HZ_NEW_PER_ROUND + HZ_ROUND - picked.length)));
+  }
+  function hzDueChars() {
+    return hzDueKeys().map(function (key) { return hzDb.byChar[key]; }).filter(function (entry) { return entry && Array.from(entry.ch).length === 1; });
+  }
+  function hzQuizKind(entry) {
+    var box = Math.max(hzBox(entry.ch), 0);
+    if (box === 0) return "meaning";
+    if (box === 1) return "pinyin";
+    return box >= HZ_KNOWN_BOX && canSpeak ? "sound" : "char";
+  }
+  // Distractors share the radical when possible: telling lookalikes apart is the skill being trained.
+  function hzDistractors(entry, kind) {
+    var seenValues = {}, pool = hzShuffle(hzDb.chars.filter(function (other) { return other.lv === entry.lv && other.ch !== entry.ch; }));
+    var similar = pool.filter(function (other) { return other.rad === entry.rad; }).slice(0, 2);
+    var answer = hzChoiceValue(entry, kind), picked = [];
+    seenValues[answer] = true;
+    similar.concat(pool).forEach(function (other) {
+      var value = hzChoiceValue(other, kind);
+      if (picked.length >= HZ_CHOICES - 1 || seenValues[value]) return;
+      seenValues[value] = true;
+      picked.push(other);
+    });
+    return picked;
+  }
+  function hzChoiceValue(entry, kind) {
+    if (kind === "meaning") return hzMeaning(entry);
+    return kind === "pinyin" ? entry.py : entry.ch;
+  }
+  function hzGameShell(title) {
+    var pane = hzPane("play"), head = hzEl("div", "hz-game-head");
+    pane.innerHTML = "";
+    head.appendChild(hzBtn("td-act", "← " + hzT("hzExit"), hzRenderPlay));
+    head.appendChild(hzEl("span", "hz-game-pos", title));
+    pane.appendChild(head);
+    return pane;
+  }
+  function hzProgress(pane, done, total) {
+    var bar = hzEl("div", "st-prog hz-prog"), fill = hzEl("i");
+    fill.style.width = (done * 100 / total) + "%";
+    bar.appendChild(fill);
+    pane.appendChild(bar);
+  }
+  function hzQuizStart(list) {
+    if (!list.length) return;
+    hzGame = { list: list, pos: 0, right: 0, missed: [], streak: 0 };
+    hzQuizStep();
+  }
+  function hzQuizHeader() {
+    var flame = hzGame.streak > 1 ? "   🔥 " + hzGame.streak : "";
+    var pane = hzGameShell((hzGame.pos + 1) + " / " + hzGame.list.length + flame);
+    hzProgress(pane, hzGame.pos, hzGame.list.length);
+    return pane;
+  }
+  function hzQuizStep() {
+    if (hzGame.pos >= hzGame.list.length) { hzGameEnd({ right: hzGame.right, missed: hzGame.missed }, function () { hzQuizStart(hzPickRound()); }); return; }
+    var entry = hzGame.list[hzGame.pos];
+    if (hzBox(entry.ch) < 0) hzQuizTeach(entry); else hzQuizAsk(entry);
+  }
+  function hzCardBits(card, entry) {
+    card.appendChild(hzEl("p", "hz-q-py", entry.py));
+    card.appendChild(hzEl("p", "hz-q-tr", hzMeaning(entry)));
+    if (entry.hint) card.appendChild(hzEl("p", "hz-hint", entry.hint));
+  }
+  function hzQuizTeach(entry) {
+    var pane = hzQuizHeader(), card = hzEl("div", "hz-q-card");
+    card.appendChild(hzEl("p", "hz-q-tag", hzT("hzNewChar")));
+    card.appendChild(hzHan("p", "hz-q-han", entry.ch));
+    hzCardBits(card, entry);
+    card.appendChild(hzSayBtn(entry.ch));
+    pane.appendChild(card);
+    pane.appendChild(hzBtn("st-btn hz-go", hzT("hzGotIt"), function () { hzState.srs[entry.ch] = [0, isoOf(new Date())]; hzSave(); hzQuizAsk(entry); }));
+    sayLocal(entry.ch);
+  }
+  function hzQuizPrompt(entry, kind) {
+    var card = hzEl("div", "hz-q-card"), labels = { meaning: "hzWhichMeaning", pinyin: "hzWhichPinyin", char: "hzWhichChar", sound: "hzWhichSound" };
+    card.appendChild(hzEl("p", "hz-q-tag", hzT(labels[kind])));
+    if (kind === "char") { card.appendChild(hzEl("p", "hz-q-tr", hzMeaning(entry))); return card; }
+    if (kind === "sound") { card.appendChild(hzSayBtn(entry.ch, "hz-say-big")); sayLocal(entry.ch); return card; }
+    card.appendChild(hzHan("p", "hz-q-han", entry.ch));
+    return card;
+  }
+  function hzQuizAsk(entry) {
+    var pane = hzQuizHeader(), kind = hzQuizKind(entry), grid = hzEl("div", "hz-choices hz-choices-" + kind);
+    pane.appendChild(hzQuizPrompt(entry, kind));
+    var options = hzShuffle([entry].concat(hzDistractors(entry, kind)));
+    options.forEach(function (option) {
+      var label = hzChoiceValue(option, kind), isHan = kind === "char" || kind === "sound";
+      var btn = (isHan ? hzHan : hzEl)("button", "hz-choice", label);
+      btn.type = "button";
+      btn.addEventListener("click", function () { hzQuizAnswer(entry, option, btn, grid, pane); });
+      btn.setAttribute("data-answer", option === entry ? "1" : "0");
+      grid.appendChild(btn);
+    });
+    pane.appendChild(grid);
+  }
+  function hzQuizReveal(entry, pane) {
+    var card = hzEl("div", "hz-q-reveal");
+    card.appendChild(hzHan("p", "hz-q-han-sm", entry.ch));
+    hzCardBits(card, entry);
+    pane.appendChild(card);
+    pane.appendChild(hzBtn("st-btn hz-go", hzT("hzNext"), hzQuizAdvance));
+  }
+  function hzQuizAdvance() {
+    hzGame.pos++;
+    hzQuizStep();
+  }
+  function hzQuizAnswer(entry, option, btn, grid, pane) {
+    var correct = option === entry;
+    q(".hz-choice", grid).forEach(function (other) {
+      other.disabled = true;
+      if (other.getAttribute("data-answer") === "1") other.classList.add("is-right");
+    });
+    if (!correct) btn.classList.add("is-wrong");
+    hzGrade(entry.ch, correct);
+    sayLocal(entry.ch);
+    if (correct) {
+      hzGame.right++; hzGame.streak++;
+      var game = hzGame;
+      setTimeout(function () { if (hzGame === game) hzQuizAdvance(); }, HZ_AUTO_NEXT_MS);
+      return;
+    }
+    hzGame.streak = 0;
+    hzGame.missed.push(entry);
+    hzQuizReveal(entry, pane);
+  }
+
+  // ---------- Hanzi tab: games ----------
+  var HZ_PAIRS = 6, HZ_BUILD_ROUND = 8, HZ_BUILD_TILES = 8;
+
+  function hzGameCard(icon, title, desc, onClick, disabled) {
+    var card = hzBtn("hz-game-card", "", onClick);
+    card.disabled = !!disabled;
+    card.appendChild(hzEl("span", "hz-game-ico", icon));
+    var text = hzEl("span", "hz-game-txt");
+    text.appendChild(hzEl("b", "", title));
+    text.appendChild(hzEl("span", "", desc));
+    card.appendChild(text);
+    return card;
+  }
+  function hzRenderPlay() {
+    var pane = hzPane("play"), due = hzDueChars(), best = hzState.best["l" + hzLevel()];
+    hzGame = null;
+    pane.innerHTML = "";
+    pane.appendChild(hzGameCard("🔁", hzT("hzReview"), due.length ? hzT("hzReviewDue", due.length) : hzT("hzReviewNone"), function () { hzQuizStart(hzShuffle(due).slice(0, HZ_ROUND * 2)); }, !due.length));
+    pane.appendChild(hzLevelChips(hzLevel(), HZ_LEVELS.slice(0, 7), function (level) { hzState.level = level; hzSave(); hzLab.tray = []; hzRenderPlay(); }));
+    pane.appendChild(hzGameCard("❓", hzT("hzQuiz"), hzT("hzQuizDesc"), function () { hzQuizStart(hzPickRound()); }));
+    pane.appendChild(hzGameCard("🧩", hzT("hzPairs"), hzT("hzPairsDesc") + (best ? " · " + hzT("hzBest", best) : ""), hzPairsStart));
+    pane.appendChild(hzGameCard("🏗️", hzT("hzBuild"), hzT("hzBuildDesc"), hzBuildStart));
+  }
+  hzRenderers.play = function () { if (!hzGame) hzRenderPlay(); };
+
+  function hzGameEnd(result, replay) {
+    var pane = hzGameShell(""), card = hzEl("div", "hz-end");
+    hzGame = { over: true };
+    card.appendChild(hzEl("p", "hz-end-score", result.time ? hzT("hzTime", result.time) : hzT("hzResult", result.right)));
+    if (result.time) card.appendChild(hzEl("p", "hz-end-sub", hzT("hzMistakes", result.mistakes)));
+    pane.appendChild(card);
+    if (result.missed && result.missed.length) {
+      var block = hzEl("div", "hz-block");
+      block.appendChild(hzEl("h3", "hz-h", hzT("hzToReview")));
+      block.appendChild(hzGrid(result.missed, result.missed.length));
+      pane.appendChild(block);
+    }
+    pane.appendChild(hzBtn("st-btn hz-go", hzT("hzPlayAgain"), replay));
+    pane.appendChild(hzBtn("td-act hz-end-menu", hzT("hzMenu"), hzRenderPlay));
+    hzStats();
+  }
+
+  // ---------- pairs ----------
+  function hzPairsPick() {
+    var pool = hzLevelChars(), studied = pool.filter(function (entry) { return !!hzState.srs[entry.ch]; }), used = {}, picked = [];
+    hzShuffle(studied).concat(pool.slice(0, HZ_PAIRS * 2)).forEach(function (entry) {
+      var meaning = hzMeaning(entry);
+      if (picked.length >= HZ_PAIRS || used[meaning] || used[entry.ch]) return;
+      used[meaning] = used[entry.ch] = true;
+      picked.push(entry);
+    });
+    return picked;
+  }
+  function hzPairsStart() {
+    var entries = hzPairsPick();
+    hzGame = { entries: entries, left: entries.length, mistakes: 0, missed: [], started: Date.now(), sel: null };
+    var pane = hzGameShell(""), board = hzEl("div", "hz-pairs"), left = hzEl("div", "hz-pair-col"), right = hzEl("div", "hz-pair-col");
+    hzShuffle(entries).forEach(function (entry) { left.appendChild(hzPairBtn(entry, true)); });
+    hzShuffle(entries).forEach(function (entry) { right.appendChild(hzPairBtn(entry, false)); });
+    board.appendChild(left);
+    board.appendChild(right);
+    pane.appendChild(board);
+  }
+  function hzPairBtn(entry, isHan) {
+    var btn = (isHan ? hzHan : hzEl)("button", isHan ? "hz-pair is-han" : "hz-pair", isHan ? entry.ch : hzMeaning(entry));
+    btn.type = "button";
+    btn.addEventListener("click", function () { hzPairTap(entry, isHan, btn); });
+    return btn;
+  }
+  function hzPairTap(entry, isHan, btn) {
+    var held = hzGame.sel;
+    if (isHan) sayLocal(entry.ch);
+    if (held && held.isHan === isHan) held.btn.classList.remove("is-sel");
+    if (!held || held.isHan === isHan) { hzGame.sel = { entry: entry, isHan: isHan, btn: btn }; btn.classList.add("is-sel"); return; }
+    hzGame.sel = null;
+    held.btn.classList.remove("is-sel");
+    if (held.entry === entry) hzPairHit(entry, btn, held.btn); else hzPairMiss(entry, isHan, held, btn);
+  }
+  function hzPairHit(entry, btn, heldBtn) {
+    btn.classList.add("is-done"); heldBtn.classList.add("is-done");
+    btn.disabled = heldBtn.disabled = true;
+    if (hzGame.missed.indexOf(entry) < 0) hzGrade(entry.ch, true);
+    hzGame.left--;
+    if (!hzGame.left) hzPairsEnd();
+  }
+  function hzPairMiss(entry, isHan, held, btn) {
+    var hanEntry = isHan ? entry : held.entry;
+    hzGame.mistakes++;
+    if (hzGame.missed.indexOf(hanEntry) < 0) { hzGame.missed.push(hanEntry); hzGrade(hanEntry.ch, false); }
+    btn.classList.add("is-wrong"); held.btn.classList.add("is-wrong");
+    setTimeout(function () { btn.classList.remove("is-wrong"); held.btn.classList.remove("is-wrong"); }, 400);
+  }
+  function hzPairsEnd() {
+    var seconds = Math.max(1, Math.round((Date.now() - hzGame.started) / 1000)), key = "l" + hzLevel();
+    if (!hzGame.mistakes && (!hzState.best[key] || seconds < hzState.best[key])) hzState.best[key] = seconds;
+    hzSave();
+    hzGameEnd({ time: seconds, mistakes: hzGame.mistakes, missed: hzGame.missed }, hzPairsStart);
+  }
+
+  // ---------- build the word ----------
+  function hzBuildPick() {
+    var level = hzLevel(), pool = hzDb.words.filter(function (word) { return word.lv <= level && word.chars.length <= 4; });
+    var due = pool.filter(function (word) { return hzIsDue(word.w); });
+    var fresh = pool.filter(function (word) { return !hzState.srs[word.w]; });
+    return hzShuffle(due).concat(hzShuffle(fresh)).slice(0, HZ_BUILD_ROUND);
+  }
+  function hzBuildStart() {
+    var list = hzBuildPick();
+    hzGame = { list: list, pos: 0, right: 0, missed: [], picked: [], tiles: [], slip: false };
+    hzBuildNext();
+  }
+  function hzBuildNext() {
+    if (hzGame.pos >= hzGame.list.length) { hzGameEnd({ right: hzGame.right, missed: hzBuildMissedChars() }, hzBuildStart); return; }
+    var word = hzGame.list[hzGame.pos], extra = hzRandomPieces(HZ_BUILD_TILES - word.chars.length, word.chars);
+    hzGame.tiles = hzShuffle(word.chars.concat(extra)).map(function (ch, idx) { return { ch: ch, id: idx, used: false }; });
+    hzGame.picked = [];
+    hzGame.slip = false;
+    hzBuildDraw();
+  }
+  function hzBuildMissedChars() {
+    var chars = [];
+    hzGame.missed.forEach(function (word) { chars = chars.concat(word.chars); });
+    return hzUnique(chars).map(function (ch) { return hzDb.byChar[ch]; }).filter(Boolean);
+  }
+  function hzBuildSlots(word) {
+    var bench = hzEl("div", "hz-bench");
+    word.chars.forEach(function (_ch, pos) {
+      var tile = hzGame.picked[pos], slot = hzBtn("hz-slot" + (tile ? " is-full" : ""), tile ? tile.ch : "", function () { hzBuildUndo(pos); });
+      slot.lang = "zh-CN";
+      slot.disabled = !tile;
+      bench.appendChild(slot);
+    });
+    return bench;
+  }
+  function hzBuildDraw() {
+    var word = hzGame.list[hzGame.pos], pane = hzGameShell((hzGame.pos + 1) + " / " + hzGame.list.length), card = hzEl("div", "hz-q-card"), tray = hzEl("div", "hz-tray");
+    hzProgress(pane, hzGame.pos, hzGame.list.length);
+    card.appendChild(hzEl("p", "hz-q-tag", hzT("hzBuildAsk")));
+    card.appendChild(hzEl("p", "hz-q-tr", hzMeaning(word)));
+    if (hzGame.slip) card.appendChild(hzEl("p", "hz-q-py", word.py));
+    pane.appendChild(card);
+    pane.appendChild(hzBuildSlots(word));
+    hzGame.tiles.forEach(function (tile) {
+      var piece = hzHan("button", "hz-piece hz-piece-ch", tile.ch);
+      piece.type = "button";
+      piece.disabled = tile.used;
+      piece.addEventListener("click", function () { hzBuildTap(tile, word); });
+      tray.appendChild(piece);
+    });
+    pane.appendChild(tray);
+  }
+  function hzBuildUndo(pos) {
+    var removed = hzGame.picked.splice(pos, 1)[0];
+    if (removed) removed.used = false;
+    hzBuildDraw();
+  }
+  function hzBuildTap(tile, word) {
+    tile.used = true;
+    hzGame.picked.push(tile);
+    if (hzGame.picked.length < word.chars.length) { hzBuildDraw(); return; }
+    var attempt = hzGame.picked.map(function (item) { return item.ch; }).join("");
+    if (attempt === word.w) hzBuildRight(word); else hzBuildWrong();
+  }
+  function hzBuildRight(word) {
+    if (!hzGame.slip) hzGame.right++; else hzGame.missed.push(word);
+    hzGrade(word.w, !hzGame.slip);
+    hzState.words[word.w] = 1;
+    hzSave();
+    sayLocal(word.w);
+    hzBuildDraw();
+    var pane = hzPane("play"), done = hzEl("div", "hz-q-reveal is-right");
+    done.appendChild(hzHan("p", "hz-q-han-sm", word.w));
+    done.appendChild(hzEl("p", "hz-q-py", word.py));
+    pane.appendChild(done);
+    q(".hz-piece, .hz-slot", pane).forEach(function (btn) { btn.disabled = true; });
+    pane.appendChild(hzBtn("st-btn hz-go", hzT("hzNext"), function () { hzGame.pos++; hzBuildNext(); }));
+  }
+  function hzBuildWrong() {
+    hzGame.slip = true;
+    hzGame.picked.forEach(function (item) { item.used = false; });
+    hzGame.picked = [];
+    hzBuildDraw();
+    var bench = hzPane("play").querySelector(".hz-bench");
+    bench.classList.add("is-shake");
+    setTimeout(function () { bench.classList.remove("is-shake"); }, 400);
   }
 
 })();
