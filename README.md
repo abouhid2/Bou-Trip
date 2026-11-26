@@ -103,6 +103,20 @@ os links só precisam de internet quando você toca neles.
 
 Veja **[`trip.example.json`](trip.example.json)** para um exemplo completo (a viagem da China).
 
+### 🀄 Estudar hanzi (opcional)
+
+Com `"hanzi": true` o roteiro ganha a aba **Hanzi**, um app de estudo de caracteres chineses:
+
+- **Combinar**: arraste peças até a bancada para montar a palavra (ou o caractere) de cada pista. Cada bandeja
+  esconde também palavras bônus, tiradas de 65 mil combinações do CC-CEDICT.
+- **Desenhar**: escreva o caractere de memória, traço a traço. Seus desenhos ficam guardados numa galeria.
+- **Hoje**: nível, XP, dias seguidos, meta diária, revisão espaçada e conquistas.
+- **Dicionário**: 9.574 caracteres com pinyin, som, decomposição e ordem dos traços.
+- Um interruptor esconde o **pinyin** em todas as telas, para treinar sem a muleta.
+
+Com `"focus": "study"` a página abre direto no Hanzi e as abas da viagem ficam recolhidas no botão
+**Viagem**: bom para os meses em que não há viagem. Detalhes em [`CLAUDE.md`](CLAUDE.md).
+
 ---
 
 ## 📁 Estrutura
@@ -111,6 +125,8 @@ Veja **[`trip.example.json`](trip.example.json)** para um exemplo completo (a vi
 |---------|---------|
 | `generate.mjs` | Assistente de terminal (perguntas → `trip.json` + `my-trip.html` + `my-trip.kml`) |
 | `lib/render.mjs` | Motor: transforma `trip.json` em HTML e KML (também roda via CLI) |
+| `lib/hanzi*.mjs` | A aba Hanzi: núcleo, Hoje, Combinar, Desenhar, Dicionário, jogos, estilos e textos |
+| `lib/hanzi-data.json`, `lib/hanzi-extra.json` | Dados da aba Hanzi (caracteres e palavras do HSK; palavras bônus do CC-CEDICT) |
 | `trip.example.json` | Exemplo de entrada (viagem China 2026) |
 | `CLAUDE.md` | Instruções para o modo Claude |
 | `OFFLINE-MAPS.md` | Como ver os pontos num mapa e usar offline (Organic Maps / Google) |

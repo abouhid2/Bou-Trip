@@ -271,6 +271,19 @@
   .tab:hover { color: var(--text); border-color: var(--border-strong); }
   .tab:active { transform: scale(.97); }
   .tab[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  /* Foco em estudo: "Viagem" abre e fecha o grupo das abas da viagem. */
+  .tab-more {
+    -webkit-appearance: none; appearance: none; font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; min-height: var(--tap);
+    display: inline-flex; align-items: center; gap: 6px; padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--r-full); border: 1px dashed var(--border-strong); background: none; color: var(--text-2);
+  }
+  .tab-more::after { content: "›"; font-size: 16px; line-height: 1; transition: transform var(--dur-fast) var(--ease); }
+  .tab-more[aria-expanded="true"] { color: var(--text); border-style: solid; }
+  .tab-more[aria-expanded="true"]::after { transform: rotate(180deg); }
+  .trip-tabs { display: contents; }
+  body[data-focus="study"][data-view="hanzi"] .header, body[data-focus="study"][data-view="study"] .header, body[data-focus="study"][data-view="phrases"] .header { display: none; }
+  body[data-focus="study"] .brand-mark { color: #fff; font-size: 16px; font-weight: 700; background: linear-gradient(135deg, #4338ca, #c026d3); border: 0; }
 
   .panel { display: none; }
   .panel.active { display: block; animation: fade var(--dur) var(--ease); }
@@ -716,38 +729,269 @@
   .sheet-ico { font-size: 18px; }
 
 
-  /* ---------- Hanzi tab ---------- */
-  body[data-view="hanzi"] .rail, body[data-view="hanzi"] .legend, body[data-view="hanzi"] .dec-bar { display: none; }
-  .panel[data-tab="hanzi"] { max-width: 640px; margin: 0 auto; }
-  #hanzi {
-    --hz-right: #12855b; --hz-wrong: #cf3f3f;
+  /* ---------- Hanzi tab: shell ---------- */
+  :root {
+    --hz-right: #12855b; --hz-wrong: #cf3f3f; --hz-gold: #b97a04; --hz-pink: #db2777; --hz-warn: #b45309;
+    --hz-hero: linear-gradient(135deg, #4338ca, #7c3aed 55%, #c026d3);
     --hz-font: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", var(--font);
   }
-  :root[data-theme="dark"] #hanzi { --hz-right: #3ccf97; --hz-wrong: #ff8080; }
-  #hanzi [lang="zh-CN"] { font-family: var(--hz-font); }
+  :root[data-theme="dark"] { --hz-right: #3ccf97; --hz-wrong: #ff8080; --hz-gold: #f5c451; --hz-pink: #f472b6; --hz-warn: #fbbf24; }
+  body[data-view="hanzi"] .rail, body[data-view="hanzi"] .legend, body[data-view="hanzi"] .dec-bar { display: none; }
+  .panel[data-tab="hanzi"] { max-width: 640px; margin: 0 auto; }
+  #hanzi [lang="zh-CN"], .hz-ghost [lang="zh-CN"] { font-family: var(--hz-font); }
   .hz-load { padding: var(--sp-6) 0; text-align: center; color: var(--text-2); font-size: 14px; }
   .hz-load .hz-retry { margin-top: var(--sp-4); }
-  .hz-retry[hidden], .hz-app[hidden], .hz-load[hidden], .hz-pane[hidden] { display: none; }
 
-  .hz-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-1); margin-bottom: var(--sp-3); }
-  .hz-stat { display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; }
-  .hz-stat b { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--text); }
-  .hz-stat span { font-size: 11px; line-height: 1.2; color: var(--text-2); }
+  /* Top strip: rank, streak, daily goal and the pinyin switch. Stays in reach while scrolling. */
+  .hz-hud { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 calc(-1 * var(--sp-4)) var(--sp-2); padding: var(--sp-2) var(--sp-4); background: var(--bg); }
+  .hz-hud-rank { position: relative; flex: 1 1 96px; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px var(--sp-2); }
+  .hz-hud-rank b { grid-area: 1 / 1; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .hz-hud-xp { grid-area: 1 / 2; font-size: 11.5px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .hz-hud-bar { grid-area: 2 / 1 / 3 / 3; height: 6px; border-radius: var(--r-full); background: var(--surface-2); overflow: hidden; }
+  .hz-hud-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--hz-pink)); transition: width 420ms var(--ease); }
+  .hz-xp-pop { position: absolute; right: 0; top: -2px; font-size: 12.5px; font-weight: 800; color: var(--hz-gold); pointer-events: none; animation: hz-xp 1000ms var(--ease) forwards; }
+  .hz-hud-chip { -webkit-appearance: none; appearance: none; flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-2); border: 1px solid var(--border); border-radius: var(--r-full); background: var(--surface); }
+  .hz-hud-chip.is-on { color: var(--text); border-color: var(--hz-gold); }
+  span.hz-hud-chip:not(.is-on) { filter: grayscale(1); }
+  button.hz-hud-chip { cursor: pointer; }
+  .hz-ring { display: inline-flex; width: 20px; height: 20px; }
+  .hz-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .hz-ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 5; }
+  .hz-ring-fg { fill: none; stroke: var(--hz-right); stroke-width: 5; transition: stroke-dasharray 420ms var(--ease); }
+  .hz-hud-py { -webkit-appearance: none; appearance: none; flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 8px 0 11px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-full); background: var(--surface); cursor: pointer; }
+  .hz-hud-py[aria-pressed="false"] .hz-hud-py-lbl { color: var(--muted); text-decoration: line-through; }
+  .hz-switch { position: relative; width: 30px; height: 18px; border-radius: var(--r-full); background: var(--border-strong); transition: background var(--dur) var(--ease); }
+  .hz-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-sm); transition: transform var(--dur) var(--ease); }
+  .hz-hud-py[aria-pressed="true"] .hz-switch { background: var(--accent); }
+  .hz-hud-py[aria-pressed="true"] .hz-switch::after { transform: translateX(12px); }
 
-  .hz-views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; margin-bottom: var(--sp-4); border-radius: var(--r-md); background: var(--surface-2); }
-  .hz-view { -webkit-appearance: none; appearance: none; font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-2); cursor: pointer; }
+  /* Pinyin off: the small one goes away, the big one blurs until tapped. */
+  body.hz-nopy .hz-py { display: none; }
+  body.hz-nopy .hz-peek { filter: blur(7px); cursor: pointer; -webkit-user-select: none; user-select: none; transition: filter var(--dur) var(--ease); }
+  body.hz-nopy .hz-peek.is-shown { filter: none; }
+
+  .hz-views { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; margin-bottom: var(--sp-3); border-radius: var(--r-lg); background: var(--surface-2); }
+  .hz-view { -webkit-appearance: none; appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 54px; padding: 4px 2px; font: inherit; font-size: 12px; font-weight: 700; color: var(--text-2); border: 0; border-radius: var(--r-md); background: none; cursor: pointer; }
+  .hz-view-ico { font-size: 18px; line-height: 1.15; }
   .hz-view[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 
-  .hz-search { width: 100%; min-height: var(--tap); padding: 0 var(--sp-3); margin-bottom: var(--sp-3); font: inherit; font-size: 16px; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); }
+  .hz-toasts { position: fixed; top: max(var(--sp-3), env(safe-area-inset-top)); left: 0; right: 0; z-index: 3000; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-4); pointer-events: none; }
+  .hz-toast { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; padding: 10px var(--sp-4); font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--bg); border-radius: var(--r-full); background: var(--text); box-shadow: var(--shadow-lg); animation: hz-toast var(--dur) var(--ease); transition: opacity 300ms var(--ease), transform 300ms var(--ease); }
+  .hz-toast.is-out { opacity: 0; transform: translateY(-8px); }
+  .hz-toast-ico { flex: none; font-size: 17px; }
+  .hz-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .hz-confetti i { position: absolute; top: -12px; width: 7px; height: 11px; border-radius: 2px; animation: hz-fall 1300ms cubic-bezier(.3, .6, .6, 1) forwards; }
+
   .hz-chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 calc(-1 * var(--sp-4)) var(--sp-3); padding: 2px var(--sp-4); scrollbar-width: none; }
   .hz-chips::-webkit-scrollbar { display: none; }
   .hz-chip { -webkit-appearance: none; appearance: none; flex: none; font: inherit; font-size: 13px; font-weight: 600; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-full); background: var(--surface); color: var(--text-2); cursor: pointer; }
   .hz-chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .hz-chip[lang="zh-CN"] { font-size: 16px; color: var(--text); }
+  .hz-level { -webkit-appearance: none; appearance: none; flex: none; min-height: 46px; padding: 0 30px 0 14px; font: inherit; font-size: 16px; font-weight: 700; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-full); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237e7e99' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center; cursor: pointer; }
   .hz-count, .hz-empty { font-size: 13px; color: var(--text-2); margin-bottom: var(--sp-2); }
   .hz-h { font-size: 13px; font-weight: 700; color: var(--text-2); margin: var(--sp-4) 0 var(--sp-2); }
+  .hz-hint { font-size: 13.5px; line-height: 1.45; color: var(--text-2); margin-bottom: var(--sp-2); }
+  .hz-card { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .hz-stars { display: flex; justify-content: center; gap: 3px; font-size: 26px; line-height: 1; color: var(--border-strong); }
+  .hz-stars .is-on { color: var(--hz-gold); }
+  .st-btn.hz-go { display: block; flex: none; width: 100%; max-width: none; min-height: 52px; margin-top: var(--sp-3); color: var(--accent-fg); border-color: var(--accent); background: var(--accent); box-shadow: 0 3px 0 color-mix(in oklab, var(--accent) 68%, #000); transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+  .st-btn.hz-go:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in oklab, var(--accent) 68%, #000); }
+  .td-act:disabled { opacity: .45; cursor: default; }
+  .hz-reveal { margin-top: var(--sp-2); }
+  .hz-credits { margin-top: var(--sp-6); font-size: 11.5px; line-height: 1.5; color: var(--text-2); }
 
+  /* ---------- Hanzi tab: today ---------- */
+  .hz-hero { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); margin-bottom: var(--sp-3); color: #fff; border-radius: var(--r-lg); background: var(--hz-hero); box-shadow: var(--shadow-md); }
+  .hz-hero-top { display: flex; align-items: center; gap: var(--sp-3); }
+  .hz-hero-ring { position: relative; flex: none; width: 58px; height: 58px; }
+  .hz-hero-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; }
+  .hz-hero-ring .hz-ring-bg { stroke: rgba(255, 255, 255, .26); stroke-width: 3.5; }
+  .hz-hero-ring .hz-ring-fg { stroke: #fff; stroke-width: 3.5; stroke-linecap: round; }
+  .hz-hero-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .hz-hero-title { font-size: 19px; font-weight: 800; letter-spacing: -.2px; }
+  .hz-hero-sub { font-size: 13px; opacity: .9; }
+  .hz-hero-streak { flex: none; padding: 6px var(--sp-3); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; border-radius: var(--r-full); background: rgba(255, 255, 255, .18); }
+  .hz-hero-streak:not(.is-on) { opacity: .7; filter: grayscale(1); }
+  .hz-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--sp-1); }
+  .hz-week-day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; text-transform: uppercase; opacity: .9; }
+  .hz-week-day i { display: grid; place-items: center; width: 28px; height: 28px; font-style: normal; font-size: 13px; font-weight: 800; border-radius: 50%; background: rgba(255, 255, 255, .16); }
+  .hz-week-day.is-on i { color: #4338ca; background: #fff; }
+  .hz-week-day.is-today i { box-shadow: 0 0 0 2px rgba(255, 255, 255, .75); }
+  .hz-goal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+  .hz-goal-edit { -webkit-appearance: none; appearance: none; flex: none; min-height: 34px; padding: 0 var(--sp-3); font: inherit; font-size: 12px; font-weight: 700; color: #fff; border: 0; border-radius: var(--r-full); background: rgba(255, 255, 255, .18); cursor: pointer; }
+  .st-prog.hz-goal-bar { height: 8px; background: rgba(255, 255, 255, .24); }
+  .st-prog.hz-goal-bar i { background: #fff; transition: width 420ms var(--ease); }
+
+  .hz-cta-card { -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3); font: inherit; text-align: left; color: var(--bg); border: 0; border-radius: var(--r-lg); background: var(--text); box-shadow: var(--shadow-md); cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
+  .hz-cta-card:active { transform: scale(.985); }
+  .hz-cta-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; font-size: 20px; border-radius: 50%; background: rgba(128, 128, 150, .28); }
+  .hz-cta-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .hz-cta-txt b { font-size: 16px; }
+  .hz-cta-txt span { font-size: 13px; line-height: 1.35; opacity: .82; }
+  .hz-cta-go { flex: none; font-size: 20px; font-weight: 800; }
+  .hz-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+  .hz-act { -webkit-appearance: none; appearance: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; min-height: 106px; padding: var(--sp-3); font: inherit; text-align: left; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+  .hz-act:hover { border-color: var(--border-strong); }
+  .hz-act:active { transform: scale(.98); }
+  .hz-act:disabled { opacity: .55; cursor: default; box-shadow: none; }
+  .hz-act-ico { margin-bottom: var(--sp-1); font-size: 24px; line-height: 1; }
+  .hz-act b { font-size: 15px; }
+  .hz-act-desc { font-size: 12.5px; line-height: 1.35; color: var(--text-2); }
+  .hz-meter-head { display: flex; justify-content: space-between; gap: var(--sp-2); margin-bottom: 5px; font-size: 13px; color: var(--text-2); }
+  .hz-meter-head b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .hz-meter .st-prog, .hz-mile .st-prog { height: 6px; }
+  .hz-miles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+  .hz-mile { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px var(--sp-2); min-width: 0; padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  .hz-mile.is-done { border-color: var(--hz-gold); }
+  .hz-mile-ico { grid-row: 1 / 3; font-size: 22px; }
+  .hz-mile b { font-size: 13px; line-height: 1.25; }
+  .hz-mile-n { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .hz-mile .st-prog { margin-top: var(--sp-1); }
+  @media (min-width: 520px) { .hz-acts, .hz-miles { grid-template-columns: repeat(3, 1fr); } }
+
+  /* ---------- Hanzi tab: combine lab ---------- */
+  .hz-lab-bar { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+  .hz-seg { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; border-radius: var(--r-md); background: var(--surface-2); }
+  .hz-seg-btn { -webkit-appearance: none; appearance: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 40px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--text-2); border: 0; border-radius: var(--r-sm); background: none; cursor: pointer; }
+  .hz-seg-btn b { font-size: 17px; font-weight: 500; }
+  .hz-seg-btn[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  .hz-lab-intro { margin-bottom: var(--sp-2); font-size: 13px; line-height: 1.4; }
+  .hz-lab-status { display: flex; align-items: center; gap: var(--sp-2); min-height: 24px; margin-bottom: var(--sp-2); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .hz-dots { display: inline-flex; gap: var(--sp-1); }
+  .hz-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+  .hz-dots i.is-on { background: var(--hz-right); }
+  .hz-combo { color: var(--hz-gold); animation: hz-pop var(--dur) var(--ease); }
+  .hz-lab-bonus { margin-left: auto; }
+  .hz-lab-bonus.is-on { color: var(--hz-gold); }
+
+  .hz-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .hz-clue { min-width: 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  .hz-clue.is-focus { grid-column: 1 / -1; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .hz-clue.is-found { border-color: color-mix(in oklab, var(--hz-right) 55%, var(--border)); background: color-mix(in oklab, var(--hz-right) 9%, var(--surface)); }
+  .hz-clue.is-new { animation: hz-win 520ms var(--ease); }
+  .hz-clue-main { -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 48px; padding: var(--sp-1) var(--sp-2); font: inherit; text-align: left; color: var(--text); border: 0; border-radius: inherit; background: none; cursor: pointer; }
+  .hz-clue-slots { flex: none; display: flex; gap: 3px; }
+  .hz-clue-slots i { display: grid; place-items: center; width: 20px; height: 26px; font-style: normal; font-size: 15px; border: 1.5px dashed var(--border-strong); border-radius: 5px; }
+  .hz-clue-slots i.is-full { border-style: solid; border-color: var(--hz-gold); }
+  .hz-clue.is-found .hz-clue-slots { gap: 0; }
+  .hz-clue.is-found .hz-clue-slots i { width: auto; min-width: 21px; font-size: 20px; border: 0; }
+  .hz-clue-txt { min-width: 0; display: flex; flex-direction: column; }
+  .hz-clue-tr { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+  .hz-clue.is-focus .hz-clue-tr { display: block; font-size: 14px; }
+  .hz-clue-py { font-size: 11.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hz-clue-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 var(--sp-2) var(--sp-2); }
+  .hz-clue-acts .td-act, .hz-tools .td-act, .hz-result-acts .td-act { min-height: 42px; padding: 0 14px; font-size: 13.5px; }
+
+  /* The bench: where pieces are dropped, reordered and judged. */
+  .hz-forge { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 108px; padding: var(--sp-2) var(--sp-3); margin: var(--sp-2) 0; border: 2px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface-2); transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+  .hz-forge.is-over { border-color: var(--accent); background: var(--accent-soft); }
+  .hz-forge.is-full, .hz-forge.is-no { border-color: var(--hz-wrong); }
+  .hz-forge.is-warn { border-color: var(--hz-warn); }
+  .hz-forge.is-win { border-style: solid; border-color: var(--hz-right); background: color-mix(in oklab, var(--hz-right) 12%, var(--surface)); }
+  .hz-forge.is-win .hz-bit { border-color: var(--hz-right); background: color-mix(in oklab, var(--hz-right) 14%, var(--surface)); box-shadow: 0 2px 0 var(--hz-right); animation: hz-win 520ms var(--ease); }
+  .hz-forge.is-over .hz-result, .hz-forge.is-over .hz-forge-tip { display: none; }
+  .hz-forge.is-over .hz-bench { min-height: 68px; }
+  .hz-forge-tip { font-size: 13px; color: var(--muted); text-align: center; }
+  .hz-bench { display: flex; justify-content: center; gap: var(--sp-2); max-width: 100%; }
+  .hz-slot { -webkit-appearance: none; appearance: none; flex: 0 1 64px; display: flex; align-items: center; justify-content: center; width: 64px; min-width: 0; height: 68px; font: inherit; font-size: 22px; color: var(--muted); border: 2px dashed var(--border-strong); border-radius: var(--r-md); background: none; }
+  .hz-slot.is-full { font-size: 32px; color: var(--text); border: 2px solid var(--accent); background: var(--accent-soft); }
+  .hz-slot.is-hole, .hz-piece.is-hole { border: 2px dashed var(--accent); background: var(--accent-soft); box-shadow: none; }
+  .hz-piece.is-hole > * { visibility: hidden; }
+  .hz-piece.is-out { display: none; }
+
+  .hz-tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
+  .hz-tray-lab { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .hz-piece { -webkit-appearance: none; appearance: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 68px; padding: var(--sp-1) 2px; font: inherit; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); box-shadow: 0 2px 0 var(--border-strong); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease); }
+  .hz-piece:active { transform: translateY(2px); box-shadow: none; }
+  .hz-piece:disabled { opacity: .3; cursor: default; }
+  .hz-piece-ch { font-size: 28px; line-height: 1.2; }
+  .hz-piece-sub { max-width: 100%; padding: 0 2px; font-size: 11px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hz-piece.is-used { background: var(--surface-2); }
+  .hz-piece.is-lifted { opacity: .3; }
+  .hz-piece.is-hint { border-color: var(--hz-gold); box-shadow: 0 0 0 3px color-mix(in oklab, var(--hz-gold) 35%, transparent); animation: hz-pulse 900ms ease-in-out 3; }
+  .hz-bit { flex: 0 1 64px; width: 64px; border-color: var(--accent); background: var(--surface); box-shadow: 0 2px 0 var(--accent); }
+  .hz-ghost { position: fixed; left: 0; top: 0; z-index: 4000; pointer-events: none; will-change: transform; }
+  .hz-ghost > * { margin: 0; border-color: var(--accent); box-shadow: var(--shadow-lg); transform: scale(1.12) rotate(-4deg); transition: transform 130ms var(--ease), opacity 130ms var(--ease); }
+  .hz-ghost.is-leaving > * { opacity: .6; }
+  .hz-ghost.is-settling { transition: transform 150ms var(--ease); }
+  .hz-ghost.is-settling > * { transform: none; }
+  .hz-ghost.is-gone > * { transform: scale(.4); opacity: 0; }
+  body.hz-dragging { -webkit-user-select: none; user-select: none; cursor: grabbing; }
+
+  .hz-msg { min-height: 20px; margin-bottom: var(--sp-2); font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; color: var(--text-2); }
+  .hz-msg.is-no { color: var(--hz-wrong); }
+  .hz-msg.is-go { color: var(--accent); }
+  .hz-msg.is-warn { color: var(--hz-warn); }
+  .hz-msg.is-win { color: var(--hz-right); }
+  .hz-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2); width: 100%; animation: hz-pop var(--dur) var(--ease); }
+  .hz-result-main { -webkit-appearance: none; appearance: none; flex: 1 1 180px; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); padding: 0; font: inherit; text-align: left; color: var(--text); border: 0; background: none; cursor: pointer; }
+  .hz-result-w { flex: none; font-size: 34px; line-height: 1.15; }
+  .hz-result-info { min-width: 0; display: flex; flex-direction: column; }
+  .hz-result-tag { font-size: 12px; font-weight: 800; color: var(--hz-right); }
+  .hz-result.is-bonus .hz-result-tag { color: var(--hz-gold); }
+  .hz-result-py { font-size: 13px; color: var(--text-2); }
+  .hz-result-tr { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .hz-result-how { margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--text-2); }
+  .hz-result-acts { flex: none; display: flex; align-items: center; gap: 6px; }
+  .hz-result-acts .say-btn { width: 42px; height: 42px; margin: 0; font-size: 15px; }
+  .hz-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
+  .hz-collection { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hz-collection-gap { margin-top: var(--sp-3); }
+  .hz-done { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); padding: var(--sp-4); text-align: center; border: 1px solid var(--hz-right); border-radius: var(--r-lg); background: var(--surface); animation: hz-pop var(--dur) var(--ease); }
+  .hz-done-title { font-size: 18px; font-weight: 800; }
+  .hz-done-sub { font-size: 14px; font-weight: 800; color: var(--hz-gold); }
+  .hz-done .hz-collection { justify-content: center; margin: var(--sp-2) 0 0; }
+  .hz-done-acts { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); width: 100%; }
+  .hz-missed { margin-top: var(--sp-2); }
+
+  /* ---------- Hanzi tab: drawing ---------- */
+  .hz-draw-hero { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4); margin-bottom: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .hz-draw-hero-ch { flex: none; display: grid; place-items: center; width: 64px; height: 64px; font-size: 40px; line-height: 1; color: #fff; border-radius: var(--r-md); background: var(--hz-hero); }
+  .hz-draw-hero-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .hz-draw-hero-txt b { font-size: 16px; }
+  .hz-draw-hero-txt span { font-size: 13px; line-height: 1.45; color: var(--text-2); }
+  .st-btn.hz-cta { min-height: 56px; margin-top: 0; font-size: 16px; }
+  .hz-q-card.hz-draw-card { min-height: 0; padding: var(--sp-3); }
+  .hz-draw-sub { display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; }
+  .hz-draw-sub .say-btn { width: 38px; height: 38px; margin: 0; font-size: 15px; }
+  /* Practice grid (米字格): centre cross dashed, diagonals faint. */
+  .hz-stage.hz-draw-stage {
+    width: min(280px, 100%); height: auto; aspect-ratio: 1; margin: var(--sp-3) auto 0; font-size: 150px; border: 2px solid var(--border-strong);
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--border-strong) 50%, transparent 0),
+      linear-gradient(to bottom, var(--border-strong) 50%, transparent 0),
+      linear-gradient(to top right, transparent calc(50% - .5px), var(--border) calc(50% - .5px), var(--border) calc(50% + .5px), transparent calc(50% + .5px)),
+      linear-gradient(to bottom right, transparent calc(50% - .5px), var(--border) calc(50% - .5px), var(--border) calc(50% + .5px), transparent calc(50% + .5px));
+    background-size: 12px 1px, 1px 12px, 100% 100%, 100% 100%;
+    background-position: center, center, center, center;
+    background-repeat: repeat-x, repeat-y, no-repeat, no-repeat;
+  }
+  .hz-draw-note { min-height: 18px; margin-top: 6px; text-align: center; }
+  .hz-draw-note:empty { display: block; }
+  .hz-draw-acts { margin-top: var(--sp-1); }
+  .hz-draw-result { position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); animation: hz-pop var(--dur) var(--ease); }
+  .hz-draw-result-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .hz-draw-result .hz-stars { justify-content: flex-start; font-size: 20px; }
+  .hz-draw-verdict { font-size: 16px; font-weight: 800; }
+  .hz-draw-saved { font-size: 12.5px; color: var(--text-2); }
+  .hz-art { display: block; }
+  .hz-art polyline { fill: none; stroke: var(--text); stroke-width: 54; stroke-linecap: round; stroke-linejoin: round; }
+  .hz-art-mine { flex: none; width: 84px; height: 84px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
+  .hz-art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+  .hz-art-tile { -webkit-appearance: none; appearance: none; display: flex; flex-direction: column; min-width: 0; padding: var(--sp-1) var(--sp-1) 3px; font: inherit; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
+  .hz-art-tile .hz-art { width: 100%; height: auto; aspect-ratio: 1; }
+  .hz-art-cap { display: flex; align-items: center; justify-content: space-between; padding: 0 3px; }
+  .hz-art-cap b { font-size: 15px; font-weight: 500; }
+  .hz-art-stars { font-size: 10px; letter-spacing: -1px; color: var(--hz-gold); }
+  .hz-mine { display: flex; align-items: center; gap: var(--sp-3); }
+  .hz-mine-model { display: grid; place-items: center; width: 84px; height: 84px; font-size: 58px; line-height: 1; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  .hz-mine .hz-stars { font-size: 18px; }
+
+  /* ---------- Hanzi tab: dictionary and detail sheet ---------- */
+  .hz-search { width: 100%; min-height: var(--tap); padding: 0 var(--sp-3); margin-bottom: var(--sp-3); font: inherit; font-size: 16px; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); }
   .hz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; }
-  .hz-tile { -webkit-appearance: none; appearance: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2) 2px; font: inherit; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); cursor: pointer; }
+  .hz-tile { -webkit-appearance: none; appearance: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: var(--sp-2) 2px; font: inherit; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); cursor: pointer; }
   .hz-tile.is-learning { border-color: var(--accent); }
   .hz-tile.is-known { border-color: var(--star); background: var(--accent-soft); }
   .hz-tile-ch { font-size: 26px; line-height: 1.2; }
@@ -760,6 +1004,7 @@
   .hz-word-info { display: flex; flex-direction: column; min-width: 0; }
   .hz-word-py { font-size: 12.5px; color: var(--text-2); }
   .hz-word-tr { font-size: 13.5px; line-height: 1.35; color: var(--text-2); }
+  .hz-word-tag { flex: none; margin-left: auto; font-size: 13px; }
 
   .hz-sheet { width: min(560px, 100%); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0 var(--sp-4) max(var(--sp-5), env(safe-area-inset-bottom)); border: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--bg); color: var(--text); overflow-y: auto; }
   .hz-sheet::backdrop { background: rgba(10, 10, 18, .45); }
@@ -769,54 +1014,34 @@
   .hz-sheet-body { text-align: center; }
   .hz-sheet-body .hz-block { text-align: left; }
   .hz-strokes { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
-  .hz-stage { display: flex; align-items: center; justify-content: center; width: 168px; height: 168px; font-size: 118px; line-height: 1; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); touch-action: none; }
+  /* Hanzi Writer maps the finger in screen pixels: the stage steps out of the text zoom, like the map. */
+  .hz-stage { display: flex; align-items: center; justify-content: center; width: 168px; height: 168px; font-size: 118px; line-height: 1; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); touch-action: none; zoom: calc(1 / var(--ui-scale, 1)); }
   .hz-stroke-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2); }
   .hz-stroke-acts .say-btn, .hz-word-head .say-btn { margin: 0; }
   .hz-stroke-note { font-size: 12.5px; color: var(--text-2); }
   .hz-stroke-note:empty { display: none; }
-  .hz-big-py { margin-top: var(--sp-2); font-size: 21px; color: var(--text-2); }
+  .hz-big-py { display: inline-block; margin-top: var(--sp-2); font-size: 21px; color: var(--text-2); }
   .hz-big-tr { margin-top: 2px; font-size: 17px; font-weight: 700; line-height: 1.35; }
   .hz-big-w { font-size: 52px; line-height: 1.2; }
   .hz-word-head { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); }
   .hz-tag { display: inline-block; margin-top: var(--sp-2); padding: 2px var(--sp-2); font-size: 12px; font-weight: 700; color: var(--text-2); border-radius: var(--r-full); background: var(--surface-2); }
   .hz-sheet-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
-  .hz-hint { font-size: 13.5px; line-height: 1.45; color: var(--text-2); margin-bottom: var(--sp-2); }
+  .hz-sheet-acts .st-btn { flex: 1 1 130px; min-height: 48px; padding: 0 var(--sp-3); font-size: 14px; }
   .hz-parts { display: flex; flex-direction: column; gap: 6px; }
   .hz-part { -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: var(--sp-2); width: 100%; padding: 6px var(--sp-3); font: inherit; font-size: 13px; text-align: left; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text-2); cursor: pointer; }
   .hz-part b { flex: none; font-size: 20px; font-weight: 500; color: var(--text); }
+  .hz-part-txt { min-width: 0; display: flex; flex-wrap: wrap; column-gap: 5px; }
+  .hz-part-role { font-style: normal; font-weight: 700; color: var(--text); }
+  .hz-part-role::after { content: ":"; }
+  .hz-part-py::after { content: " ·"; }
 
-  .hz-bench { display: flex; justify-content: center; gap: var(--sp-2); min-height: 68px; margin: var(--sp-2) 0; }
-  .hz-slot { -webkit-appearance: none; appearance: none; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; font: inherit; font-size: 32px; color: var(--muted); border: 2px dashed var(--border-strong); border-radius: var(--r-md); background: none; }
-  .hz-slot.is-full { color: var(--text); border: 2px solid var(--accent); background: var(--accent-soft); }
-  .hz-status { text-align: center; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: var(--sp-2); }
-  .hz-msg { text-align: center; font-size: 13px; line-height: 1.4; margin-bottom: var(--sp-2); }
-  .hz-msg.is-no { color: var(--hz-wrong); }
-  .hz-msg.is-go { color: var(--accent); }
-  .hz-found { -webkit-appearance: none; appearance: none; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; padding: var(--sp-3); margin-bottom: var(--sp-3); font: inherit; color: var(--text); border: 1px solid var(--hz-right); border-radius: var(--r-md); background: var(--surface); cursor: pointer; animation: hz-pop var(--dur) var(--ease); }
-  .hz-found-tag { font-size: 12px; font-weight: 700; color: var(--hz-right); }
-  .hz-found-w { font-size: 34px; line-height: 1.25; }
-  .hz-found-py { font-size: 14px; color: var(--text-2); }
-  .hz-found-tr { font-size: 14px; font-weight: 600; line-height: 1.35; }
-  .hz-tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); margin-top: var(--sp-2); }
-  .hz-piece { -webkit-appearance: none; appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 68px; padding: var(--sp-1); font: inherit; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-sm); cursor: pointer; }
-  .hz-piece:disabled { opacity: .3; cursor: default; }
-  .hz-piece-ch { font-size: 28px; line-height: 1.2; }
-  .hz-piece-py { font-size: 11.5px; color: var(--text-2); }
-  .hz-piece.is-hint { border-color: var(--star); box-shadow: 0 0 0 2px var(--star); }
-  .hz-piece.is-wrong { border-color: var(--hz-wrong); animation: hz-shake 320ms var(--ease); }
-  .hz-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
-  .hz-collection { display: flex; flex-wrap: wrap; gap: 6px; }
-
-  .hz-game-card { -webkit-appearance: none; appearance: none; display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: var(--sp-3); margin-bottom: var(--sp-2); font: inherit; text-align: left; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
-  .hz-game-card:disabled { opacity: .6; cursor: default; }
-  .hz-game-ico { flex: none; font-size: 24px; }
-  .hz-game-txt { display: flex; flex-direction: column; gap: 1px; }
-  .hz-game-txt b { font-size: 15px; }
-  .hz-game-txt span { font-size: 13px; line-height: 1.35; color: var(--text-2); }
+  /* ---------- Hanzi tab: quiz and games ---------- */
   .hz-game-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
   .hz-game-pos { font-size: 13px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: pre; }
   .hz-prog { margin-bottom: var(--sp-3); }
-  .hz-q-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 132px; padding: var(--sp-4); text-align: center; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .st-prog.hz-prog { height: 8px; }
+  .st-prog.hz-prog i { border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--hz-pink)); transition: width 320ms var(--ease); }
+  .hz-q-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 132px; padding: var(--sp-4); text-align: center; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-sm); }
   .hz-q-card .say-btn { margin: var(--sp-2) 0 0; }
   .hz-q-tag { font-size: 12.5px; font-weight: 700; color: var(--text-2); }
   .hz-q-han { font-size: 72px; line-height: 1.15; }
@@ -825,15 +1050,15 @@
   .hz-q-tr { font-size: 18px; font-weight: 700; line-height: 1.35; }
   .say-btn.hz-say-big { width: 72px; height: 72px; font-size: 30px; }
   .hz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-3); }
-  .hz-choice { -webkit-appearance: none; appearance: none; min-height: 64px; padding: var(--sp-2); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
+  .hz-choice { -webkit-appearance: none; appearance: none; min-height: 64px; padding: var(--sp-2); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); box-shadow: 0 2px 0 var(--border-strong); cursor: pointer; transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+  .hz-choice:active { transform: translateY(2px); box-shadow: none; }
   .hz-choices-pinyin .hz-choice { font-size: 18px; font-weight: 500; }
   .hz-choices-char .hz-choice, .hz-choices-sound .hz-choice { font-size: 36px; font-weight: 400; }
-  .hz-choice.is-right { color: var(--hz-right); border: 2px solid var(--hz-right); }
-  .hz-choice.is-wrong { color: var(--hz-wrong); border: 2px solid var(--hz-wrong); }
+  .hz-choice.is-right { color: var(--hz-right); border: 2px solid var(--hz-right); box-shadow: none; }
+  .hz-choice.is-wrong { color: var(--hz-wrong); border: 2px solid var(--hz-wrong); box-shadow: none; }
   .hz-choice.is-right::before { content: "✓ "; }
   .hz-choice.is-wrong::before { content: "✕ "; }
   .hz-q-reveal { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-3); margin-top: var(--sp-3); text-align: center; border-radius: var(--r-md); background: var(--surface-2); }
-  .st-btn.hz-go { display: block; flex: none; width: 100%; max-width: none; min-height: var(--tap); margin-top: var(--sp-3); }
   .hz-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
   .hz-pair-col { display: flex; flex-direction: column; gap: var(--sp-2); }
   .hz-pair { -webkit-appearance: none; appearance: none; flex: 1; min-height: 64px; padding: var(--sp-2); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); cursor: pointer; }
@@ -842,15 +1067,20 @@
   .hz-pair.is-wrong { border: 2px solid var(--hz-wrong); animation: hz-shake 320ms var(--ease); }
   .hz-pair.is-done { opacity: .25; cursor: default; }
   .is-shake { animation: hz-shake 320ms var(--ease); }
-  .hz-end { padding: var(--sp-6) 0 var(--sp-3); text-align: center; }
+  .hz-end { position: relative; overflow: hidden; padding: var(--sp-6) 0 var(--sp-3); text-align: center; }
   .hz-end-score { font-size: 28px; font-weight: 800; }
-  .hz-end-sub { font-size: 14px; color: var(--text-2); }
-  .hz-end-menu { display: block; margin: var(--sp-3) auto 0; }
-  .hz-credits { margin-top: var(--sp-6); font-size: 11.5px; line-height: 1.5; color: var(--text-2); }
+  .hz-end-sub { font-size: 14px; font-weight: 700; color: var(--hz-gold); }
+  .hz-end-menu { display: flex; margin: var(--sp-3) auto 0; }
+
   @keyframes hz-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
   @keyframes hz-pop { from { opacity: 0; transform: scale(.96); } }
-  @media (prefers-reduced-motion: reduce) { .hz-found, .hz-piece.is-wrong, .hz-pair.is-wrong, .is-shake { animation: none; } }
-  @media print { .panel[data-tab="hanzi"] { display: none !important; } }
+  @keyframes hz-win { 40% { transform: scale(1.1); } }
+  @keyframes hz-pulse { 50% { transform: scale(1.06); } }
+  @keyframes hz-xp { from { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-16px); } }
+  @keyframes hz-toast { from { opacity: 0; transform: translateY(-10px); } }
+  @keyframes hz-fall { to { opacity: 0; transform: translateY(240px) rotate(var(--hz-spin, 200deg)); } }
+  @media (min-width: 620px) { .hz-hud { top: 139px; } }
+  @media print { .panel[data-tab="hanzi"], .hz-toasts { display: none !important; } }
 
 
   @media (max-width: 619px) {
@@ -874,6 +1104,7 @@
       font-size: 11px; font-weight: 600;
     }
     .bn-ico svg { width: 24px; height: 24px; display: block; }
+    .bn-glyph { display: block; width: 24px; height: 24px; font-size: 21px; font-weight: 700; line-height: 24px; text-align: center; }
     .bn[aria-current="page"] { color: var(--accent); }
     .bn:active { transform: scale(.94); }
   }
@@ -1199,12 +1430,10 @@
 
   <div class="tabs" role="tablist" aria-label="Seções">
     <button class="tab" role="tab" aria-selected="true" tabindex="0" data-panel="today">☀️ <span data-l="en">Today</span><span data-l="pt">Hoje</span></button>
-    
     <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="cal">📅 <span data-l="en">Calendar</span><span data-l="pt">Calendário</span></button>
     <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="roteiro">🗒️ <span data-l="en">Itinerary</span><span data-l="pt">Roteiro</span></button>
     <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="trans">🚆 <span data-l="en">Transport</span><span data-l="pt">Transportes</span></button>
     <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="places">📍 <span data-l="en">Places</span><span data-l="pt">Lugares</span></button>
-    
     <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="food">🍽️ <span data-l="en">Food</span><span data-l="pt">Restaurantes</span></button>
     <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-panel="map">🗺️ <span data-l="en">Map</span><span data-l="pt">Mapa</span></button>
     
@@ -2081,7 +2310,7 @@
 var TRIP_MARKERS = [{"kind":"place","lat":31.2397,"lon":121.49,"map":"https://www.openstreetmap.org/?mlat=31.2397&mlon=121.49#map=16/31.2397/121.49","name":{"en":"The Bund at night","pt":"The Bund à noite"},"idx":1,"days":["2026-10-13"],"city":"Shanghai","color":"#0d9488","url":null,"tickets":null,"address":"Zhongshan East 1st Rd, Huangpu District, Shanghai · 上海市黄浦区中山东一路","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.227,"lon":121.492,"map":"https://www.openstreetmap.org/?mlat=31.227&mlon=121.492#map=16/31.227/121.492","name":"Yu Garden · Nanshi Old Town","idx":1,"days":["2026-10-13"],"city":"Shanghai","color":"#0d9488","url":null,"tickets":null,"address":"168 Fuyou Rd, Huangpu District, Shanghai · 上海市黄浦区福佑路168号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.9847,"lon":116.4951,"map":"https://www.openstreetmap.org/?mlat=39.9847&mlon=116.4951#map=16/39.9847/116.4951","name":"798 Art District","idx":2,"days":["2026-10-15"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#e11d48","url":"https://www.798district.com/","tickets":null,"address":"2-4 Jiuxianqiao Rd, Chaoyang District, Beijing · 北京市朝阳区酒仙桥路2-4号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.929,"lon":116.407,"map":"https://www.openstreetmap.org/?mlat=39.929&mlon=116.407#map=16/39.929/116.407","name":"Hutongs Nanluoguxiang + Great Leap Brewing","idx":2,"days":["2026-10-15"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#e11d48","url":null,"tickets":null,"address":"Nanluoguxiang, Dongcheng District, Beijing · 北京市东城区南锣鼓巷","ch":null,"opt":null,"sk":null},{"kind":"place","lat":40.4319,"lon":116.5704,"map":"https://www.openstreetmap.org/?mlat=40.4319&mlon=116.5704#map=16/40.4319/116.5704","name":{"en":"Great Wall — Mutianyu","pt":"Muralha — Mutianyu"},"idx":2,"days":["2026-10-16"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#e11d48","url":"https://en.mutianyugreatwall.com/","tickets":"https://en.mutianyugreatwall.com/reservation-center/tickets","address":"Mutianyu Village, Bohai Town, Huairou District, Beijing · 北京市怀柔区渤海镇慕田峪村","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.9383,"lon":116.3353,"map":"https://www.openstreetmap.org/?mlat=39.9383&mlon=116.3353#map=16/39.9383/116.3353","name":{"en":"🦊🐼 Beijing Zoo — giant pandas + red pandas","pt":"🦊🐼 Beijing Zoo — pandas gigantes + vermelhos"},"idx":2,"days":["2026-10-17"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#e11d48","url":"https://www.bjzoo.com/","tickets":"https://www.bjzoo.com/","address":"137 Xizhimenwai St, Xicheng District, Beijing · 北京市西城区西直门外大街137号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":40.0003,"lon":116.2752,"map":"https://www.openstreetmap.org/?mlat=40.0003&mlon=116.2752#map=16/40.0003/116.2752","name":{"en":"Summer Palace (Yiheyuan)","pt":"Palácio de Verão (Yiheyuan)"},"idx":2,"days":["2026-10-17"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#e11d48","url":"https://www.summerpalace-china.com/","tickets":"https://www.summerpalace-china.com/tickets/","address":"19 Xinjiangongmen Rd, Haidian District, Beijing · 北京市海淀区新建宫门路19号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.9474,"lon":116.4153,"map":"https://www.openstreetmap.org/?mlat=39.9474&mlon=116.4153#map=16/39.9474/116.4153","name":{"en":"Yonghe Lama Temple","pt":"Templo Yonghe (Lama Temple)"},"idx":2,"days":["2026-10-18"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#e11d48","url":"https://www.yonghegong.cn/","tickets":null,"address":"12 Yonghegong St, Dongcheng District, Beijing · 北京市东城区雍和宫大街12号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":39.9385,"lon":116.3907,"map":"https://www.openstreetmap.org/?mlat=39.9385&mlon=116.3907#map=16/39.9385/116.3907","name":"Shichahai + Drum Tower","idx":2,"days":["2026-10-18"],"city":{"en":"Beijing","pt":"Pequim"},"color":"#e11d48","url":null,"tickets":null,"address":"Drum Tower, Di'anmen Outer St, Dongcheng District, Beijing · 北京市东城区地安门外大街","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.0517,"lon":110.479,"map":"https://www.openstreetmap.org/?mlat=29.0517&mlon=110.479#map=16/29.0517/110.479","name":"Tianmen Mountain","idx":3,"days":["2026-10-20"],"city":"Zhangjiajie","color":"#059669","url":null,"tickets":"https://www.klook.com/en-US/search/?query=Tianmen+Mountain+Zhangjiajie","address":"Tianmen Mountain Cableway Station, Yongding District, Zhangjiajie · 张家界市永定区天门山索道下站","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.1163,"lon":110.479,"map":"https://www.openstreetmap.org/?mlat=29.1163&mlon=110.479#map=16/29.1163/110.479","name":{"en":"72 Wonder Tower (night)","pt":"72 Wonder Tower (noite)"},"idx":3,"days":["2026-10-20"],"city":"Zhangjiajie","color":"#059669","url":null,"tickets":null,"address":"Wulingyuan District, Zhangjiajie · 张家界市武陵源区","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.3155,"lon":110.4344,"map":"https://www.openstreetmap.org/?mlat=29.3155&mlon=110.4344#map=16/29.3155/110.4344","name":"Avatar Mountains (Yuanjiajie)","idx":3,"days":["2026-10-21"],"city":"Zhangjiajie","color":"#059669","url":null,"tickets":"https://www.klook.com/en-US/search/?query=Zhangjiajie+National+Forest+Park","address":"Zhangjiajie National Forest Park, Wulingyuan District · 张家界国家森林公园（武陵源区）","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.3567,"lon":110.5453,"map":"https://www.openstreetmap.org/?mlat=29.3567&mlon=110.5453#map=16/29.3567/110.5453","name":"Yellow Dragon Cave (Huanglong Dong)","idx":3,"days":["2026-10-22"],"city":"Zhangjiajie","color":"#059669","url":null,"tickets":"https://www.klook.com/en-US/search/?query=Yellow+Dragon+Cave+Zhangjiajie","address":"Huanglong Cave, Wulingyuan District, Zhangjiajie · 张家界市武陵源区黄龙洞","ch":null,"opt":null,"sk":null},{"kind":"place","lat":29.347,"lon":110.536,"map":"https://www.openstreetmap.org/?mlat=29.347&mlon=110.536#map=16/29.347/110.536","name":{"en":"Glass Bridge (430m) — advance booking required","pt":"Glass Bridge (430m) — reserva obrigatória"},"idx":3,"days":["2026-10-22"],"city":"Zhangjiajie","color":"#059669","url":null,"tickets":"https://www.klook.com/en-US/activity/6602-grand-canyon-glass-bridge-tickets-zhangjiajie/","address":"Zhangjiajie Grand Canyon, Sanguansi, Cili County · 张家界慈利县三官寺大峡谷","ch":null,"opt":null,"sk":null},{"kind":"place","lat":28.68,"lon":109.999,"map":"https://www.openstreetmap.org/?mlat=28.68&mlon=109.999#map=16/28.68/109.999","name":{"en":"Furong Ancient Town · waterfall","pt":"Furong Ancient Town · cachoeira"},"idx":4,"days":["2026-10-23"],"city":"Furong","color":"#d97706","url":null,"tickets":null,"address":"Furong Ancient Town (Wangcun), Yongshun County, Xiangxi · 湘西州永顺县芙蓉镇","ch":null,"opt":null,"sk":null},{"kind":"place","lat":22.994,"lon":113.328,"map":"https://www.openstreetmap.org/?mlat=22.994&mlon=113.328#map=16/22.994/113.328","name":{"en":"🦊🐼 Chimelong Safari Park — pandas + triplets","pt":"🦊🐼 Chimelong Safari Park — pandas + trigêmeos"},"idx":5,"days":["2026-10-25"],"city":{"en":"Guangzhou · Canton","pt":"Guangzhou · Cantão"},"color":"#7c3aed","url":"https://www.chimelong.com/guangzhou-safari/","tickets":"https://www.klook.com/en-US/search/?query=Chimelong+Safari+Park+Guangzhou","address":"Changlong Wild Animal World, Panyu District, Guangzhou · 广州市番禺区长隆野生动物世界","ch":null,"opt":null,"sk":null},{"kind":"place","lat":23.1059,"lon":113.3245,"map":"https://www.openstreetmap.org/?mlat=23.1059&mlon=113.3245#map=16/23.1059/113.3245","name":"Canton Tower (600m)","idx":5,"days":["2026-10-25"],"city":{"en":"Guangzhou · Canton","pt":"Guangzhou · Cantão"},"color":"#7c3aed","url":"https://www.cantontower.com/","tickets":null,"address":"222 Xinguang St, Haizhu District, Guangzhou · 广州市海珠区新港东路222号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":23.1018,"lon":113.2418,"map":"https://www.openstreetmap.org/?mlat=23.1018&mlon=113.2418#map=16/23.1018/113.2418","name":{"en":"Shamian Island · colonial architecture","pt":"Shamian Island · arquitetura colonial"},"idx":5,"days":["2026-10-26"],"city":{"en":"Guangzhou · Canton","pt":"Guangzhou · Cantão"},"color":"#7c3aed","url":null,"tickets":null,"address":"Shamian Island, Liwan District, Guangzhou · 广州市荔湾区沙面岛","ch":null,"opt":null,"sk":null},{"kind":"place","lat":23.1286,"lon":113.2659,"map":"https://www.openstreetmap.org/?mlat=23.1286&mlon=113.2659#map=16/23.1286/113.2659","name":{"en":"Temple of Six Banyans · Qingping Market","pt":"Templo dos 6 Banians · Mercado Qingping"},"idx":5,"days":["2026-10-26"],"city":{"en":"Guangzhou · Canton","pt":"Guangzhou · Cantão"},"color":"#7c3aed","url":null,"tickets":null,"address":"87 Liurong Rd, Yuexiu District, Guangzhou · 广州市越秀区六榕路87号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.326,"lon":120.629,"map":"https://www.openstreetmap.org/?mlat=31.326&mlon=120.629#map=16/31.326/120.629","name":"Humble Administrator's Garden","idx":1,"days":["2026-10-28"],"city":"Shanghai","color":"#0d9488","url":"https://www.szgarden.com/","tickets":"https://www.trip.com/travel-guide/attraction/suzhou/humble-administrator-s-garden-82473/","address":"178 Northeast St, Gusu District, Suzhou · 苏州市姑苏区东北街178号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.326,"lon":120.626,"map":"https://www.openstreetmap.org/?mlat=31.326&mlon=120.626#map=16/31.326/120.626","name":"Suzhou Museum (I.M. Pei)","idx":1,"days":["2026-10-28"],"city":"Shanghai","color":"#0d9488","url":null,"tickets":null,"address":"204 Dongbei St, Gusu District, Suzhou · 苏州市姑苏区东北街204号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.322,"lon":120.635,"map":"https://www.openstreetmap.org/?mlat=31.322&mlon=120.635#map=16/31.322/120.635","name":{"en":"Pingjiang Road · canals · silk","pt":"Pingjiang Road · canais · seda"},"idx":1,"days":["2026-10-28"],"city":"Shanghai","color":"#0d9488","url":null,"tickets":null,"address":"Pingjiang Rd, Gusu District, Suzhou · 苏州市姑苏区平江路","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.211,"lon":121.457,"map":"https://www.openstreetmap.org/?mlat=31.211&mlon=121.457#map=16/31.211/121.457","name":{"en":"French Concession — Wukang + Anfu Rd","pt":"Concessão Francesa — Wukang + Anfu Rd"},"idx":1,"days":["2026-10-29"],"city":"Shanghai","color":"#0d9488","url":null,"tickets":null,"address":"Wukang Rd, Xuhui District, Shanghai · 上海市徐汇区武康路","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2196,"lon":121.471,"map":"https://www.openstreetmap.org/?mlat=31.2196&mlon=121.471#map=16/31.2196/121.471","name":"Xintiandi","idx":1,"days":["2026-10-29"],"city":"Shanghai","color":"#0d9488","url":null,"tickets":null,"address":"181 Taicang Rd, Huangpu District, Shanghai · 上海市黄浦区太仓路181号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2461,"lon":121.4369,"map":"https://www.openstreetmap.org/?mlat=31.2461&mlon=121.4369#map=16/31.2461/121.4369","name":"M50 Art District","idx":1,"days":["2026-10-29"],"city":"Shanghai","color":"#0d9488","url":null,"tickets":null,"address":"50 Moganshan Rd, Putuo District, Shanghai · 上海市普陀区莫干山路50号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.1108,"lon":121.0636,"map":"https://www.openstreetmap.org/?mlat=31.1108&mlon=121.0636#map=16/31.1108/121.0636","name":"Zhujiajiao","idx":1,"days":["2026-10-30"],"city":"Shanghai","color":"#0d9488","url":null,"tickets":null,"address":"Zhujiajiao, Qingpu District, Shanghai · 上海市青浦区朱家角镇","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2296,"lon":121.4738,"map":"https://www.openstreetmap.org/?mlat=31.2296&mlon=121.4738#map=16/31.2296/121.4738","name":"Shanghai Museum","idx":1,"days":["2026-10-30"],"city":"Shanghai","color":"#0d9488","url":null,"tickets":null,"address":"201 Renmin Ave, Huangpu District, Shanghai · 上海市黄浦区人民大道201号","ch":null,"opt":null,"sk":null},{"kind":"place","lat":31.2356,"lon":121.5015,"map":"https://www.openstreetmap.org/?mlat=31.2356&mlon=121.5015#map=16/31.2356/121.5015","name":{"en":"Shanghai Tower — observation deck (night)","pt":"Shanghai Tower — mirante (noite)"},"idx":1,"days":["2026-10-31"],"city":"Shanghai","color":"#0d9488","url":"https://www.shanghaitower.com.cn/","tickets":"https://www.trip.com/travel-guide/attraction/shanghai/shanghai-tower-18698085/","address":"501 Yincheng Middle Rd, Pudong, Shanghai · 上海市浦东新区银城中路501号","ch":null,"opt":null,"sk":null},{"kind":"food","lat":39.9146,"lon":116.4177,"map":"https://www.openstreetmap.org/?mlat=39.9146&mlon=116.4177#map=16/39.9146/116.4177","name":"Da Dong 大董","idx":"2","days":null,"city":{"en":"Beijing","pt":"Pequim"},"color":null,"url":null,"address":"Jinbao Place, Dongcheng · 北京市东城区金宝街","icon":"🍽️","cuisine":{"en":"Peking duck, modern","pt":"Pato laqueado moderno"},"note":{"en":"The famous 'super-lean' roast duck, plated like fine dining.","pt":"O famoso pato 'super magro', empratado como alta gastronomia."},"price":"¥400+/pessoa"},{"kind":"food","lat":31.2213,"lon":121.4331,"map":"https://www.openstreetmap.org/?mlat=31.2213&mlon=121.4331#map=16/31.2213/121.4331","name":"Fu He Hui 福和慧","idx":"1","days":null,"city":{"en":"Shanghai","pt":"Shanghai"},"color":null,"url":null,"address":"1037 Yuyuan Road, Changning · 上海市长宁区愚园路1037号","icon":"🍽️","cuisine":{"en":"Vegetarian tasting menu","pt":"Menu degustacao vegetariano"},"note":{"en":"Michelin-starred Zen vegetarian, a multi-course meditation.","pt":"Vegetariano zen com estrela Michelin, uma meditacao de varios pratos."},"price":"¥800+/pessoa"}];
 var TRIP_DAYS = [{"d":"2026-10-12","l":{"en":"12/10 Mon · Departure RIO → Shanghai","pt":"12/10 Seg · Embarque RIO → Shanghai"}},{"d":"2026-10-13","l":{"en":"13/10 Tue · Shanghai","pt":"13/10 Ter · Shanghai"}},{"d":"2026-10-14","l":{"en":"14/10 Wed · Shanghai → Beijing","pt":"14/10 Qua · Shanghai → Pequim"}},{"d":"2026-10-15","l":{"en":"15/10 Thu · Beijing · n1","pt":"15/10 Qui · Pequim · n1"}},{"d":"2026-10-16","l":{"en":"16/10 Fri · Beijing · n2","pt":"16/10 Sex · Pequim · n2"}},{"d":"2026-10-17","l":{"en":"17/10 Sat · Beijing · n3","pt":"17/10 Sáb · Pequim · n3"}},{"d":"2026-10-18","l":{"en":"18/10 Sun · Beijing · n4","pt":"18/10 Dom · Pequim · n4"}},{"d":"2026-10-19","l":{"en":"19/10 Mon · Zhangjiajie · n1","pt":"19/10 Seg · Zhangjiajie · n1"}},{"d":"2026-10-20","l":{"en":"20/10 Tue · Zhangjiajie · n2","pt":"20/10 Ter · Zhangjiajie · n2"}},{"d":"2026-10-21","l":{"en":"21/10 Wed · Zhangjiajie · n3","pt":"21/10 Qua · Zhangjiajie · n3"}},{"d":"2026-10-22","l":{"en":"22/10 Thu · Zhangjiajie · n4","pt":"22/10 Qui · Zhangjiajie · n4"}},{"d":"2026-10-23","l":{"en":"23/10 Fri · Furong","pt":"23/10 Sex · Furong"}},{"d":"2026-10-24","l":{"en":"24/10 Sat · Guangzhou · Canton · n1","pt":"24/10 Sáb · Guangzhou · Cantão · n1"}},{"d":"2026-10-25","l":{"en":"25/10 Sun · Guangzhou · Canton · n2","pt":"25/10 Dom · Guangzhou · Cantão · n2"}},{"d":"2026-10-26","l":{"en":"26/10 Mon · Guangzhou · Canton · n3","pt":"26/10 Seg · Guangzhou · Cantão · n3"}},{"d":"2026-10-27","l":{"en":"27/10 Tue · Shanghai · n1","pt":"27/10 Ter · Shanghai · n1"}},{"d":"2026-10-28","l":{"en":"28/10 Wed · Shanghai · n2","pt":"28/10 Qua · Shanghai · n2"}},{"d":"2026-10-29","l":{"en":"29/10 Thu · Shanghai · n3","pt":"29/10 Qui · Shanghai · n3"}},{"d":"2026-10-30","l":{"en":"30/10 Fri · Shanghai · n4","pt":"30/10 Sex · Shanghai · n4"}},{"d":"2026-10-31","l":{"en":"31/10 Sat · Shanghai · n5","pt":"31/10 Sáb · Shanghai · n5"}},{"d":"2026-11-01","l":{"en":"01/11 Sun · Departure PVG → Rio","pt":"01/11 Dom · Saída PVG → Rio"}}];
 var TRIP_KML = "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\u003ckml xmlns=\"http://www.opengis.net/kml/2.2\">\n  \u003cDocument>\n    \u003cname>China — Outubro 2026\u003c/name>\n    \u003cPlacemark>\n      \u003cname>The Bund à noite\u003c/name>\n      \u003cdescription>Shanghai · Zhongshan East 1st Rd, Huangpu District, Shanghai · 上海市黄浦区中山东一路\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.49,31.2397,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Yu Garden · Nanshi Old Town\u003c/name>\n      \u003cdescription>Shanghai · 168 Fuyou Rd, Huangpu District, Shanghai · 上海市黄浦区福佑路168号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.492,31.227,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>798 Art District\u003c/name>\n      \u003cdescription>Pequim · 2-4 Jiuxianqiao Rd, Chaoyang District, Beijing · 北京市朝阳区酒仙桥路2-4号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.4951,39.9847,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Hutongs Nanluoguxiang + Great Leap Brewing\u003c/name>\n      \u003cdescription>Pequim · Nanluoguxiang, Dongcheng District, Beijing · 北京市东城区南锣鼓巷\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.407,39.929,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Muralha — Mutianyu\u003c/name>\n      \u003cdescription>Pequim · Mutianyu Village, Bohai Town, Huairou District, Beijing · 北京市怀柔区渤海镇慕田峪村\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.5704,40.4319,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🦊🐼 Beijing Zoo — pandas gigantes + vermelhos\u003c/name>\n      \u003cdescription>Pequim · 137 Xizhimenwai St, Xicheng District, Beijing · 北京市西城区西直门外大街137号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3353,39.9383,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Palácio de Verão (Yiheyuan)\u003c/name>\n      \u003cdescription>Pequim · 19 Xinjiangongmen Rd, Haidian District, Beijing · 北京市海淀区新建宫门路19号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.2752,40.0003,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Templo Yonghe (Lama Temple)\u003c/name>\n      \u003cdescription>Pequim · 12 Yonghegong St, Dongcheng District, Beijing · 北京市东城区雍和宫大街12号\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.4153,39.9474,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Shichahai + Drum Tower\u003c/name>\n      \u003cdescription>Pequim · Drum Tower, Di'anmen Outer St, Dongcheng District, Beijing · 北京市东城区地安门外大街\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.3907,39.9385,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Tianmen Mountain\u003c/name>\n      \u003cdescription>Zhangjiajie · Tianmen Mountain Cableway Station, Yongding District, Zhangjiajie · 张家界市永定区天门山索道下站\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.479,29.0517,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>72 Wonder Tower (noite)\u003c/name>\n      \u003cdescription>Zhangjiajie · Wulingyuan District, Zhangjiajie · 张家界市武陵源区\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.479,29.1163,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Avatar Mountains (Yuanjiajie)\u003c/name>\n      \u003cdescription>Zhangjiajie · Zhangjiajie National Forest Park, Wulingyuan District · 张家界国家森林公园（武陵源区）\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.4344,29.3155,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Yellow Dragon Cave (Huanglong Dong)\u003c/name>\n      \u003cdescription>Zhangjiajie · Huanglong Cave, Wulingyuan District, Zhangjiajie · 张家界市武陵源区黄龙洞\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.5453,29.3567,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Glass Bridge (430m) — reserva obrigatória\u003c/name>\n      \u003cdescription>Zhangjiajie · Zhangjiajie Grand Canyon, Sanguansi, Cili County · 张家界慈利县三官寺大峡谷\u003c/description>\n      \u003cPoint>\u003ccoordinates>110.536,29.347,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Furong Ancient Town · cachoeira\u003c/name>\n      \u003cdescription>Furong · Furong Ancient Town (Wangcun), Yongshun County, Xiangxi · 湘西州永顺县芙蓉镇\u003c/description>\n      \u003cPoint>\u003ccoordinates>109.999,28.68,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🦊🐼 Chimelong Safari Park — pandas + trigêmeos\u003c/name>\n      \u003cdescription>Guangzhou · Cantão · Changlong Wild Animal World, Panyu District, Guangzhou · 广州市番禺区长隆野生动物世界\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.328,22.994,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Canton Tower (600m)\u003c/name>\n      \u003cdescription>Guangzhou · Cantão · 222 Xinguang St, Haizhu District, Guangzhou · 广州市海珠区新港东路222号\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.3245,23.1059,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Shamian Island · arquitetura colonial\u003c/name>\n      \u003cdescription>Guangzhou · Cantão · Shamian Island, Liwan District, Guangzhou · 广州市荔湾区沙面岛\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.2418,23.1018,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Templo dos 6 Banians · Mercado Qingping\u003c/name>\n      \u003cdescription>Guangzhou · Cantão · 87 Liurong Rd, Yuexiu District, Guangzhou · 广州市越秀区六榕路87号\u003c/description>\n      \u003cPoint>\u003ccoordinates>113.2659,23.1286,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Humble Administrator's Garden\u003c/name>\n      \u003cdescription>Shanghai · 178 Northeast St, Gusu District, Suzhou · 苏州市姑苏区东北街178号\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.629,31.326,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Suzhou Museum (I.M. Pei)\u003c/name>\n      \u003cdescription>Shanghai · 204 Dongbei St, Gusu District, Suzhou · 苏州市姑苏区东北街204号\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.626,31.326,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Pingjiang Road · canais · seda\u003c/name>\n      \u003cdescription>Shanghai · Pingjiang Rd, Gusu District, Suzhou · 苏州市姑苏区平江路\u003c/description>\n      \u003cPoint>\u003ccoordinates>120.635,31.322,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Concessão Francesa — Wukang + Anfu Rd\u003c/name>\n      \u003cdescription>Shanghai · Wukang Rd, Xuhui District, Shanghai · 上海市徐汇区武康路\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.457,31.211,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Xintiandi\u003c/name>\n      \u003cdescription>Shanghai · 181 Taicang Rd, Huangpu District, Shanghai · 上海市黄浦区太仓路181号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.471,31.2196,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>M50 Art District\u003c/name>\n      \u003cdescription>Shanghai · 50 Moganshan Rd, Putuo District, Shanghai · 上海市普陀区莫干山路50号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4369,31.2461,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Zhujiajiao\u003c/name>\n      \u003cdescription>Shanghai · Zhujiajiao, Qingpu District, Shanghai · 上海市青浦区朱家角镇\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.0636,31.1108,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Shanghai Museum\u003c/name>\n      \u003cdescription>Shanghai · 201 Renmin Ave, Huangpu District, Shanghai · 上海市黄浦区人民大道201号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4738,31.2296,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>Shanghai Tower — mirante (noite)\u003c/name>\n      \u003cdescription>Shanghai · 501 Yincheng Middle Rd, Pudong, Shanghai · 上海市浦东新区银城中路501号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.5015,31.2356,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Da Dong 大董\u003c/name>\n      \u003cdescription>Pequim · Jinbao Place, Dongcheng · 北京市东城区金宝街\u003c/description>\n      \u003cPoint>\u003ccoordinates>116.4177,39.9146,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n    \u003cPlacemark>\n      \u003cname>🍽️ Fu He Hui 福和慧\u003c/name>\n      \u003cdescription>Shanghai · 1037 Yuyuan Road, Changning · 上海市长宁区愚园路1037号\u003c/description>\n      \u003cPoint>\u003ccoordinates>121.4331,31.2213,0\u003c/coordinates>\u003c/Point>\n    \u003c/Placemark>\n  \u003c/Document>\n\u003c/kml>\n";
-var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa","allDays":{"en":"All days","pt":"Todos os dias"},"decOne":{"en":"open decision","pt":"decisão em aberto"},"decMany":{"en":"open decisions","pt":"decisões em aberto"},"daysLeft":{"en":"{n} days to go","pt":"Faltam {n} dias"},"daysLeft1":{"en":"1 day to go","pt":"Falta 1 dia"},"now":{"en":"Now","pt":"Agora"},"next":{"en":"Next","pt":"A seguir"},"buyPend":{"en":"{n} things left to buy","pt":"{n} compras pendentes"},"buyPend1":{"en":"1 thing left to buy","pt":"1 compra pendente"},"buyOpenN":{"en":"{n} on sale now","pt":"{n} já à venda"},"hz":{"en":{"hanzi":"Hanzi","hzLoading":"Loading the characters…","hzLoadError":"Couldn't load the characters. Open the app through its website, with internet at least once.","hzRetry":"Try again","hzViewsAria":"Hanzi section","hzDict":"Characters","hzLab":"Combine","hzPlay":"Play","hzLevelAria":"Level","hzAll":"All","hzOther":"Others","hzMine":"Studying","hzStatStreak":"streak","hzStatXp":"XP","hzStatLearning":"studying","hzStatKnown":"mastered","hzStatWords":"words","hzSearch":"Search: 好, hao, good…","hzSearchAria":"Search characters and words","hzChars":"Characters","hzWords":"Words","hzNoResult":"Nothing found.","hzMore":"Show more","hzCount":"{n} characters","hzClose":"Close","hzBack":"Back","hzListen":"Listen","hzStrokes":"Stroke order","hzTrace":"Trace it","hzStrokeError":"Stroke order needs internet and isn't available for every character.","hzBuilt":"How it's built","hzMeaningPart":"meaning","hzSoundPart":"sound","hzWordsWith":"Words with {n}","hzInWord":"Character by character","hzKnowIt":"I know this one","hzKnown":"Mastered","hzCombineIt":"Combine","hzLabIntro":"Tap a piece, then another. If together they make a real word, it joins your collection.","hzLabPick":"Pick the first piece","hzLabLeft":"{n} more words to find with this piece","hzLabLeft1":"1 more word to find with this piece","hzLabNone":"No more words left with this piece","hzShuffle":"New pieces","hzHint":"Hint","hzClear":"Clear","hzFound":"New word!","hzFoundAgain":"You already have this one","hzNope":"{n} isn't in the HSK word list. Try another.","hzKeepGoing":"Almost: this is the start of a longer word. Keep going.","hzCollection":"My words","hzLevelDone":"You found every word at this level. Move up a level.","hzReview":"Today's review","hzReviewDue":"{n} due now","hzReviewDue1":"1 due now","hzReviewNone":"Nothing due. Come back tomorrow, or play for new characters.","hzQuiz":"Quiz","hzQuizDesc":"Meaning, pinyin, then sound: it gets harder as you learn","hzPairs":"Pairs","hzPairsDesc":"Match each character to its meaning, against the clock","hzBuild":"Build the word","hzBuildDesc":"See the meaning, assemble the characters","hzBest":"Best: {n}s","hzNewChar":"New character","hzGotIt":"Got it","hzWhichMeaning":"What does it mean?","hzWhichPinyin":"How is it pronounced?","hzWhichChar":"Which character is this?","hzWhichSound":"Which character did you hear?","hzNext":"Next","hzExit":"Exit","hzPlayAgain":"Play again","hzMenu":"Back to games","hzResult":"{n} correct","hzResult1":"1 correct","hzTime":"{n}s","hzMistakes":"{n} mistakes","hzMistakes1":"1 mistake","hzToReview":"Worth another look","hzBuildAsk":"Assemble this word","hzCredits":"Data: Make Me a Hanzi (LGPL), complete-hsk-vocabulary (MIT), CC-CEDICT (CC BY-SA). Strokes: Hanzi Writer.","hzLv7":"HSK 7-9"},"pt":{"hanzi":"Hanzi","hzLoading":"Carregando os caracteres…","hzLoadError":"Não deu para carregar os caracteres. Abra o app pelo site, com internet pelo menos uma vez.","hzRetry":"Tentar de novo","hzViewsAria":"Seção de hanzi","hzDict":"Caracteres","hzLab":"Combinar","hzPlay":"Jogar","hzLevelAria":"Nível","hzAll":"Todos","hzOther":"Outros","hzMine":"Estudando","hzStatStreak":"sequência","hzStatXp":"XP","hzStatLearning":"estudando","hzStatKnown":"dominados","hzStatWords":"palavras","hzSearch":"Buscar: 好, hao, bom…","hzSearchAria":"Buscar caracteres e palavras","hzChars":"Caracteres","hzWords":"Palavras","hzNoResult":"Nada encontrado.","hzMore":"Mostrar mais","hzCount":"{n} caracteres","hzClose":"Fechar","hzBack":"Voltar","hzListen":"Ouvir","hzStrokes":"Ordem dos traços","hzTrace":"Traçar","hzStrokeError":"Os traços precisam de internet e não existem para todo caractere.","hzBuilt":"Como se forma","hzMeaningPart":"sentido","hzSoundPart":"som","hzWordsWith":"Palavras com {n}","hzInWord":"Caractere por caractere","hzKnowIt":"Já sei este","hzKnown":"Dominado","hzCombineIt":"Combinar","hzLabIntro":"Toque numa peça e depois em outra. Se juntas formam uma palavra de verdade, ela entra na sua coleção.","hzLabPick":"Escolha a primeira peça","hzLabLeft":"Faltam {n} palavras com esta peça","hzLabLeft1":"Falta 1 palavra com esta peça","hzLabNone":"Não restam palavras com esta peça","hzShuffle":"Novas peças","hzHint":"Dica","hzClear":"Limpar","hzFound":"Palavra nova!","hzFoundAgain":"Você já tem esta","hzNope":"{n} não está na lista de palavras do HSK. Tente outra.","hzKeepGoing":"Quase: isto é o começo de uma palavra maior. Continue.","hzCollection":"Minhas palavras","hzLevelDone":"Você achou todas as palavras deste nível. Suba de nível.","hzReview":"Revisão de hoje","hzReviewDue":"{n} para revisar agora","hzReviewNone":"Nada para revisar. Volte amanhã, ou jogue para ver caracteres novos.","hzQuiz":"Quiz","hzQuizDesc":"Sentido, pinyin e depois som: fica mais difícil conforme você aprende","hzPairs":"Pares","hzPairsDesc":"Ligue cada caractere ao sentido, contra o relógio","hzBuild":"Monte a palavra","hzBuildDesc":"Veja o sentido e monte os caracteres","hzBest":"Recorde: {n}s","hzNewChar":"Caractere novo","hzGotIt":"Entendi","hzWhichMeaning":"O que significa?","hzWhichPinyin":"Como se pronuncia?","hzWhichChar":"Qual é o caractere?","hzWhichSound":"Qual caractere você ouviu?","hzNext":"Próximo","hzExit":"Sair","hzPlayAgain":"Jogar de novo","hzMenu":"Voltar aos jogos","hzResult":"{n} acertos","hzResult1":"1 acerto","hzTime":"{n}s","hzMistakes":"{n} erros","hzMistakes1":"1 erro","hzToReview":"Vale rever","hzBuildAsk":"Monte esta palavra","hzCredits":"Dados: Make Me a Hanzi (LGPL), complete-hsk-vocabulary (MIT), CC-CEDICT (CC BY-SA). Traços: Hanzi Writer. Sem tradução revisada, o significado aparece em inglês.","hzLv7":"HSK 7-9"}}};
+var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa","allDays":{"en":"All days","pt":"Todos os dias"},"decOne":{"en":"open decision","pt":"decisão em aberto"},"decMany":{"en":"open decisions","pt":"decisões em aberto"},"daysLeft":{"en":"{n} days to go","pt":"Faltam {n} dias"},"daysLeft1":{"en":"1 day to go","pt":"Falta 1 dia"},"now":{"en":"Now","pt":"Agora"},"next":{"en":"Next","pt":"A seguir"},"buyPend":{"en":"{n} things left to buy","pt":"{n} compras pendentes"},"buyPend1":{"en":"1 thing left to buy","pt":"1 compra pendente"},"buyOpenN":{"en":"{n} on sale now","pt":"{n} já à venda"},"hz":{"en":{"hanzi":"Hanzi","hzLoading":"Loading the characters…","hzLoadError":"Couldn't load the characters. Open the app through its website, with internet at least once.","hzRetry":"Try again","hzViewsAria":"Hanzi section","hzHome":"Today","hzLab":"Combine","hzDrawView":"Draw","hzDict":"Dictionary","hzLevelAria":"Level","hzAll":"All","hzOther":"Others","hzMine":"Studying","hzLv7":"HSK 7-9","hzRankShort":"Level {n}","hzRankLong":"Level {n}","hzRankLeft":"{n} to the next one","hzRankUp":"You reached level {n}!","hzStatStreak":"days in a row","hzGoalToday":"Today's goal","hzGoalHit":"Daily goal reached!","hzGoalChange":"Change goal","hzPinyinAria":"Show pinyin","hzPinyinOn":"Pinyin on","hzPinyinOff":"Pinyin off. Tap a blurred pinyin to peek.","hzPinyinPeek":"Tap to see the pinyin","hzLesson":"Lesson","hzLessonDesc":"New characters and review, in 10 questions","hzReview":"Today's review","hzReviewDue":"{n} due now","hzReviewDue1":"1 due now","hzReviewNone":"All caught up. Come back tomorrow.","hzQuizDesc":"Meaning, then pinyin, then sound","hzPairs":"Pairs","hzPairsDesc":"Match character and meaning against the clock","hzBuild":"Build the word","hzBuildDesc":"See the meaning, assemble the word","hzBest":"Best: {n}s","hzLabCard":"{n} combinations found","hzDrawCard":"{n} drawings saved","hzLevelTitle":"Your study level","hzMeterChars":"Characters seen","hzMeterWords":"Words combined","hzMeterDrawn":"Characters drawn","hzAchTitle":"Milestones","hzAchUnlocked":"Milestone:","hzAchWords":"{n} words combined","hzAchForged":"{n} characters assembled","hzAchDrawn":"{n} characters drawn","hzAchKnown":"{n} characters mastered","hzAchStreak":"{n} days in a row","hzAchBoards":"{n} trays cleared","hzSearch":"Search: 好, hao, good…","hzSearchAria":"Search characters and words","hzChars":"Characters","hzWords":"Words","hzNoResult":"Nothing found.","hzMore":"Show more","hzMoreCount":"Show {n} more","hzCount":"{n} characters","hzClose":"Close","hzBack":"Back","hzListen":"Listen","hzStrokes":"Stroke order","hzTrace":"Trace it","hzStrokeError":"Stroke order needs internet and isn't available for every character.","hzBuilt":"How it's built","hzMeaningPart":"meaning","hzSoundPart":"sound","hzWordsWith":"Words with {n}","hzBonusWith":"More combinations with {n}","hzBonusShow":"See the {n} combinations","hzInWord":"Character by character","hzKnowIt":"I know this one","hzKnown":"Mastered","hzCombineIt":"Combine","hzLabModeAria":"What to build","hzLabWords":"Words","hzLabChars":"Characters","hzLabIntro":"Each clue hides a word. Build it on the bench: drag the pieces or tap them.","hzLabIntroChar":"Each clue hides a character. Put its pieces on the bench, in any order.","hzLabDrop":"Drag pieces here. Drag to reorder, drop outside to remove.","hzLabOrder":"Close: right pieces, wrong order. Drag to swap them.","hzKeepGoing":"On the right track. A piece is missing.","hzNope":"{n} isn't a word. Swap a piece.","hzNopeChar":"{n} doesn't make a character. Swap a piece.","hzLabFull":"The bench is full. Take a piece out first.","hzLabTakeOut":"take off the bench","hzFound":"Found it!","hzBonusFound":"Bonus!","hzFoundAgain":"You already found this one","hzBonus":"Bonus","hzBonusTip":"The tray builds other words besides the clues. Each one you find is worth XP.","hzBonusTipChar":"The tray builds other characters besides the clues. Each one you find is worth XP.","hzBonusReveal":"See the {n} bonus answers you missed","hzBonusReveal1":"See the bonus answer you missed","hzLabReveal":"Reveal a piece","hzHint":"Hint","hzShuffle":"Shuffle","hzClear":"Clear","hzLabSkip":"Skip tray","hzLabNext":"Next tray","hzLabDone":"Tray cleared!","hzLabPerfect":"Perfect tray!","hzLabDrawAll":"Draw these characters","hzDrawIt":"Draw","hzCollection":"My words","hzForgedList":"My assembled characters","hzLevelDone":"You've found everything at this level. These are for review: move up a level whenever you like.","hzDrawTitle":"Draw from memory","hzDrawIntro":"See the meaning, write the character. A new one is traced once, then it's from memory. Every drawing is kept here.","hzDrawStart":"Start drawing","hzDrawWatch":"Watch strokes","hzDrawTrace":"New character: trace over it","hzDrawMemory":"Now from memory","hzDrawRedo":"Again","hzDrawSkip":"Skip","hzDrawOk3":"Perfect, from memory!","hzDrawOk2":"Well done!","hzDrawOk1":"Worth repeating tomorrow","hzDrawSaved":"Drawing saved","hzDrawFinish":"Finish","hzDrawRound":"{n} characters drawn","hzDrawRound1":"1 character drawn","hzDrawAgain":"Another round","hzDrawGallery":"See my drawings","hzDrawMine":"My drawings","hzDrawEmpty":"Your drawings show up here. Start with the first round.","hzDrawYours":"Your last drawing","hzNewChar":"New character","hzGotIt":"Got it","hzWhichMeaning":"What does it mean?","hzWhichPinyin":"How is it pronounced?","hzWhichChar":"Which character is this?","hzWhichSound":"Which character did you hear?","hzNext":"Next","hzExit":"Exit","hzPlayAgain":"Play again","hzMenu":"Back to Today","hzResult":"{n} correct","hzResult1":"1 correct","hzTime":"{n}s","hzMistakes":"{n} mistakes","hzMistakes1":"1 mistake","hzToReview":"Worth another look","hzBuildAsk":"Assemble this word","hzCredits":"Data: Make Me a Hanzi (LGPL), complete-hsk-vocabulary (MIT), CC-CEDICT (CC BY-SA). Strokes: Hanzi Writer."},"pt":{"hanzi":"Hanzi","hzLoading":"Carregando os caracteres…","hzLoadError":"Não deu para carregar os caracteres. Abra o app pelo site, com internet pelo menos uma vez.","hzRetry":"Tentar de novo","hzViewsAria":"Seção de hanzi","hzHome":"Hoje","hzLab":"Combinar","hzDrawView":"Desenhar","hzDict":"Dicionário","hzLevelAria":"Nível","hzAll":"Todos","hzOther":"Outros","hzMine":"Estudando","hzLv7":"HSK 7-9","hzRankShort":"Nível {n}","hzRankLong":"Nível {n}","hzRankLeft":"faltam {n} para o próximo","hzRankUp":"Você chegou ao nível {n}!","hzStatStreak":"dias seguidos","hzGoalToday":"Meta de hoje","hzGoalHit":"Meta do dia batida!","hzGoalChange":"Mudar meta","hzPinyinAria":"Mostrar pinyin","hzPinyinOn":"Pinyin ligado","hzPinyinOff":"Pinyin desligado. Toque num pinyin borrado para espiar.","hzPinyinPeek":"Toque para ver o pinyin","hzLesson":"Aula","hzLessonDesc":"Caracteres novos e revisão, em 10 perguntas","hzReview":"Revisão de hoje","hzReviewDue":"{n} para revisar agora","hzReviewNone":"Em dia. Volte amanhã.","hzQuizDesc":"Sentido, depois pinyin, depois som","hzPairs":"Pares","hzPairsDesc":"Ligue caractere e sentido contra o relógio","hzBuild":"Monte a palavra","hzBuildDesc":"Veja o sentido, monte a palavra","hzBest":"Recorde: {n}s","hzLabCard":"{n} combinações achadas","hzDrawCard":"{n} desenhos guardados","hzLevelTitle":"Seu nível de estudo","hzMeterChars":"Caracteres vistos","hzMeterWords":"Palavras combinadas","hzMeterDrawn":"Caracteres desenhados","hzAchTitle":"Conquistas","hzAchUnlocked":"Conquista:","hzAchWords":"{n} palavras combinadas","hzAchForged":"{n} caracteres montados","hzAchDrawn":"{n} caracteres desenhados","hzAchKnown":"{n} caracteres dominados","hzAchStreak":"{n} dias seguidos","hzAchBoards":"{n} bandejas completas","hzSearch":"Buscar: 好, hao, bom…","hzSearchAria":"Buscar caracteres e palavras","hzChars":"Caracteres","hzWords":"Palavras","hzNoResult":"Nada encontrado.","hzMore":"Mostrar mais","hzMoreCount":"Mostrar mais {n}","hzCount":"{n} caracteres","hzClose":"Fechar","hzBack":"Voltar","hzListen":"Ouvir","hzStrokes":"Ordem dos traços","hzTrace":"Traçar","hzStrokeError":"Os traços precisam de internet e não existem para todo caractere.","hzBuilt":"Como se forma","hzMeaningPart":"sentido","hzSoundPart":"som","hzWordsWith":"Palavras com {n}","hzBonusWith":"Mais combinações com {n}","hzBonusShow":"Ver as {n} combinações","hzInWord":"Caractere por caractere","hzKnowIt":"Já sei este","hzKnown":"Dominado","hzCombineIt":"Combinar","hzLabModeAria":"O que montar","hzLabWords":"Palavras","hzLabChars":"Caracteres","hzLabIntro":"Cada pista esconde uma palavra. Monte na bancada: arraste as peças ou toque nelas.","hzLabIntroChar":"Cada pista esconde um caractere. Junte as peças dele na bancada, em qualquer ordem.","hzLabDrop":"Arraste as peças para cá. Arraste para reordenar, solte fora para tirar.","hzLabOrder":"Quase: as peças estão certas, a ordem não. Arraste para trocar.","hzKeepGoing":"No caminho certo. Falta peça.","hzNope":"{n} não é uma palavra. Troque alguma peça.","hzNopeChar":"{n} não forma um caractere. Troque alguma peça.","hzLabFull":"A bancada está cheia. Tire uma peça primeiro.","hzLabTakeOut":"tirar da bancada","hzFound":"Achou!","hzBonusFound":"Bônus!","hzFoundAgain":"Você já achou esta","hzBonus":"Bônus","hzBonusTip":"A bandeja monta outras palavras além das pistas. Cada uma que você achar vale XP.","hzBonusTipChar":"A bandeja monta outros caracteres além das pistas. Cada um que você achar vale XP.","hzBonusReveal":"Ver os {n} bônus que faltaram","hzBonusReveal1":"Ver o bônus que faltou","hzLabReveal":"Revelar uma peça","hzHint":"Dica","hzShuffle":"Embaralhar","hzClear":"Limpar","hzLabSkip":"Pular bandeja","hzLabNext":"Próxima bandeja","hzLabDone":"Bandeja completa!","hzLabPerfect":"Bandeja perfeita!","hzLabDrawAll":"Desenhar estes caracteres","hzDrawIt":"Desenhar","hzCollection":"Minhas palavras","hzForgedList":"Meus caracteres montados","hzLevelDone":"Você já achou tudo deste nível. Estas são de revisão: suba de nível quando quiser.","hzDrawTitle":"Desenhe de memória","hzDrawIntro":"Veja o sentido, escreva o caractere. O novo você traça por cima uma vez; depois é de memória. Cada desenho fica guardado aqui.","hzDrawStart":"Começar a desenhar","hzDrawWatch":"Ver traços","hzDrawTrace":"Caractere novo: trace por cima","hzDrawMemory":"Agora de memória","hzDrawRedo":"De novo","hzDrawSkip":"Pular","hzDrawOk3":"Perfeito, de memória!","hzDrawOk2":"Muito bem!","hzDrawOk1":"Vale repetir amanhã","hzDrawSaved":"Desenho guardado","hzDrawFinish":"Terminar","hzDrawRound":"{n} caracteres desenhados","hzDrawRound1":"1 caractere desenhado","hzDrawAgain":"Outra rodada","hzDrawGallery":"Ver meus desenhos","hzDrawMine":"Meus desenhos","hzDrawEmpty":"Seus desenhos aparecem aqui. Comece pela primeira rodada.","hzDrawYours":"Seu último desenho","hzNewChar":"Caractere novo","hzGotIt":"Entendi","hzWhichMeaning":"O que significa?","hzWhichPinyin":"Como se pronuncia?","hzWhichChar":"Qual é o caractere?","hzWhichSound":"Qual caractere você ouviu?","hzNext":"Próximo","hzExit":"Sair","hzPlayAgain":"Jogar de novo","hzMenu":"Voltar para Hoje","hzResult":"{n} acertos","hzResult1":"1 acerto","hzTime":"{n}s","hzMistakes":"{n} erros","hzMistakes1":"1 erro","hzToReview":"Vale rever","hzBuildAsk":"Monte esta palavra","hzCredits":"Dados: Make Me a Hanzi (LGPL), complete-hsk-vocabulary (MIT), CC-CEDICT (CC BY-SA). Traços: Hanzi Writer. Sem tradução revisada, o significado aparece em inglês."}}};
 
 (function () {
   function q(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -2144,7 +2373,16 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
 
   // ---------- abas (ARIA + navegação por setas) ----------
   var tabs = q('.tab');
+  // Foco em estudo: as abas da viagem ficam recolhidas atrás do botão "Viagem".
+  var tripToggle = document.getElementById('tripToggle'), tripTabs = document.getElementById('tripTabs');
+  function tripShow(on) {
+    tripTabs.hidden = !on;
+    tripToggle.setAttribute('aria-expanded', String(on));
+    edgeFade(document.querySelector('.tabs'));
+  }
+  if (tripToggle) tripToggle.addEventListener('click', function () { tripShow(tripTabs.hidden); });
   function selectTab(t) {
+    if (tripTabs && tripTabs.contains(t)) tripShow(true);
     tabs.forEach(function (x) { x.setAttribute('aria-selected', 'false'); x.tabIndex = -1; });
     q('.panel').forEach(function (x) { x.classList.remove('active'); });
     t.setAttribute('aria-selected', 'true');
@@ -2168,7 +2406,9 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
       var dir = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
       if (!dir) return;
       ev.preventDefault();
-      var next = tabs[(i + dir + tabs.length) % tabs.length];
+      // pula as abas recolhidas: não dá para focar o que não está na tela
+      var next = t, tries = 0;
+      do { next = tabs[(tabs.indexOf(next) + dir + tabs.length) % tabs.length]; tries++; } while (next.offsetParent === null && tries < tabs.length);
       next.focus();
       selectTab(next);
     });
@@ -2580,7 +2820,7 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
   });
   // toque fora do cartão (no fundo escurecido) fecha o menu
   if (sheet) sheet.addEventListener('click', function (ev) { if (ev.target === sheet) sheet.close(); });
-  onView('today');
+  onView(document.body.getAttribute('data-view') || 'today');
 
 
   // ---------- aba Comprar ----------
@@ -2843,10 +3083,12 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
   // ---------- Hanzi tab: core ----------
   var hzRoot = document.getElementById("hanzi");
   var HZ_KEY = "boutrip-hanzi", HZ_CACHE = "boutrip-hanzi-data";
-  var HZ_INTERVALS = [0, 1, 3, 7, 14, 30], HZ_KNOWN_BOX = 3, HZ_MAX_BOX = 5, HZ_XP_RIGHT = 5, HZ_XP_WORD = 10;
-  var HZ_OTHER = 8, HZ_LEVELS = [1, 2, 3, 4, 5, 6, 7, HZ_OTHER];
-  var hzDb = null, hzState = load(HZ_KEY), hzLoading = false, hzRenderers = {};
-  ["srs", "words", "best"].forEach(function (key) { if (!hzState[key]) hzState[key] = {}; });
+  var HZ_INTERVALS = [0, 1, 3, 7, 14, 30], HZ_KNOWN_BOX = 3, HZ_MAX_BOX = 5, HZ_XP_RIGHT = 5;
+  var HZ_OTHER = 8, HZ_LEVELS = [1, 2, 3, 4, 5, 6, 7, HZ_OTHER], HZ_STUDY_LEVELS = HZ_LEVELS.slice(0, 7);
+  var HZ_GOALS = [30, 50, 100], HZ_DAYS_KEPT = 60, HZ_RANK_XP = 25, HZ_TOAST_MS = 2600, HZ_EXTRA_DELAY_MS = 500, HZ_GLOSS_MAX = 16;
+  var hzDb = null, hzState = load(HZ_KEY), hzLoading = false, hzRenderers = {}, hzToastBox = null;
+  ["srs", "words", "best", "forged", "days", "ach"].forEach(function (key) { if (!hzState[key]) hzState[key] = {}; });
+  if (hzState.view === "play") hzState.view = "home";
 
   function hzT(key, count) {
     var strings = TRIP_I18N.hz[curLang()] || TRIP_I18N.hz.en;
@@ -2880,7 +3122,14 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     }
     return copy;
   }
+  function hzPick(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function hzUnique(list) { return list.filter(function (item, pos) { return list.indexOf(item) === pos; }); }
   function hzMeaning(entry) { return (curLang() === "pt" && entry.pt) || entry.en; }
+  // The first sense only, short enough to sit under a piece.
+  function hzGloss(entry) {
+    var first = hzMeaning(entry).split(";")[0].split(",")[0].trim();
+    return first.length > HZ_GLOSS_MAX ? first.slice(0, HZ_GLOSS_MAX - 1) + "…" : first;
+  }
   function hzPlain(text) {
     return String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/v/g, "u");
   }
@@ -2888,14 +3137,28 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     if (level === HZ_OTHER) return hzT("hzOther");
     return level === 7 ? hzT("hzLv7") : "HSK " + level;
   }
+  function hzLevel() { return hzState.level || 1; }
+  function hzPartsKey(bits) { return bits.slice().sort().join(""); }
+  function hzWordOf(text) { return hzDb.byWord[text] || (hzDb.extra && hzDb.extra[text]) || null; }
+  // The font-size button zooms the panels: lengths measured on screen have to
+  // be divided by this before they go back into styles inside a panel.
+  function hzZoom() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale")) || 1; }
+  function hzBuzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (err) { /* no haptics on this device */ } }
 
   // ---------- data ----------
   function hzIndex(raw) {
-    var db = { chars: [], byChar: {}, words: [], byWord: {}, charWords: {}, prefixes: {} };
+    var db = { chars: [], byChar: {}, words: [], byWord: {}, charWords: {}, byParts: {}, extra: null, extraList: null, extraByChar: null };
     raw.chars.forEach(function (row) {
-      var entry = { ch: row[0], py: row[1], en: row[2], lv: row[3], rad: row[4], parts: row[5], kind: row[6], hint: row[7], pt: row[8] };
+      var entry = { ch: row[0], py: row[1], en: row[2], lv: row[3], rad: row[4], parts: row[5], kind: row[6], hint: row[7], pt: row[8], bits: Array.from(row[5]) };
       db.byChar[entry.ch] = entry;
       if (entry.lv > 0) db.chars.push(entry);
+    });
+    // A character can be forged in the lab when it splits into a few known pieces.
+    db.chars.forEach(function (entry) {
+      entry.forge = entry.bits.length >= 2 && entry.bits.length <= HZ_BENCH_MAX && entry.bits.indexOf(entry.ch) < 0;
+      if (!entry.forge) return;
+      var key = hzPartsKey(entry.bits);
+      (db.byParts[key] = db.byParts[key] || []).push(entry);
     });
     raw.words.forEach(function (row) {
       var word = { w: row[0], py: row[1], en: row[2], lv: row[3], pt: row[4], chars: Array.from(row[0]) };
@@ -2903,24 +3166,47 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
       db.byWord[word.w] = word;
       word.chars.forEach(function (ch, pos) {
         if (word.chars.indexOf(ch) === pos) (db.charWords[ch] = db.charWords[ch] || []).push(word);
-        if (pos < word.chars.length - 1) db.prefixes[word.chars.slice(0, pos + 1).join("")] = true;
       });
     });
     return db;
   }
+  // Bonus words: everything in CC-CEDICT that can be written with HSK characters.
+  function hzIndexExtra(raw) {
+    var extra = {}, byChar = {}, list = [];
+    raw.words.forEach(function (row) {
+      var word = { w: row[0], py: row[1], en: row[2], lv: row[3], pt: "", chars: Array.from(row[0]), bonus: true };
+      extra[word.w] = word;
+      list.push(word);
+      word.chars.forEach(function (ch, pos) {
+        if (word.chars.indexOf(ch) === pos) (byChar[ch] = byChar[ch] || []).push(word);
+      });
+    });
+    hzDb.extra = extra;
+    hzDb.extraList = list;
+    hzDb.extraByChar = byChar;
+  }
+  // One cached copy per file: a new version replaces only its own older copy.
   function hzFetch(url) {
     if (!window.caches) return fetch(url);
+    var file = "/" + url.split("?")[0].split("/").pop();
     return caches.open(HZ_CACHE).then(function (cache) {
       return cache.match(url).then(function (hit) {
         if (hit) return hit;
         return fetch(url).then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return cache.keys().then(function (old) {
-            return Promise.all(old.map(function (req) { return cache.delete(req); }));
+            var stale = old.filter(function (req) { return req.url.split("?")[0].slice(-file.length) === file; });
+            return Promise.all(stale.map(function (req) { return cache.delete(req); }));
           }).then(function () { return cache.put(url, res.clone()); }).then(function () { return res; });
         });
       });
     }).catch(function () { return fetch(url); });
+  }
+  function hzJson(url) {
+    return hzFetch(url).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
   }
   function hzLoadFailed(err) {
     hzLoading = false;
@@ -2928,92 +3214,203 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     hzRoot.querySelector(".hz-load-msg").textContent = hzT("hzLoadError");
     hzRoot.querySelector(".hz-retry").hidden = false;
   }
+  function hzExtraLoad() {
+    var url = hzRoot.getAttribute("data-extra");
+    if (!url || hzDb.extra) return;
+    hzJson(url).then(function (raw) {
+      hzIndexExtra(raw);
+      hzLabExtraReady();
+    }).catch(function (err) { if (window.console) console.warn("Hanzi bonus words failed to load", err); });
+  }
   function hzOpen() {
     if (!hzRoot || hzDb || hzLoading) return;
     hzLoading = true;
     hzRoot.querySelector(".hz-load-msg").textContent = hzT("hzLoading");
     hzRoot.querySelector(".hz-retry").hidden = true;
-    hzFetch(hzRoot.getAttribute("data-src")).then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    }).then(function (raw) {
+    hzJson(hzRoot.getAttribute("data-src")).then(function (raw) {
       hzDb = hzIndex(raw);
       hzLoading = false;
       hzRoot.querySelector(".hz-load").hidden = true;
       hzRoot.querySelector(".hz-app").hidden = false;
+      hzAchSync();
       hzRefresh();
+      setTimeout(hzExtraLoad, HZ_EXTRA_DELAY_MS);
     }).catch(hzLoadFailed);
   }
 
   // ---------- progress: Leitner boxes, one promotion per review date ----------
   function hzSave() { save(HZ_KEY, hzState); }
+  function hzToday() { return isoOf(new Date()); }
   function hzAddDays(iso, days) {
     var date = new Date(iso + "T12:00:00");
     date.setDate(date.getDate() + days);
     return isoOf(date);
   }
   function hzTouchStreak() {
-    var today = isoOf(new Date());
+    var today = hzToday();
     if (hzState.day === today) return;
     hzState.streak = hzState.day === hzAddDays(today, -1) ? (hzState.streak || 0) + 1 : 1;
+    hzState.bestStreak = Math.max(hzState.bestStreak || 0, hzState.streak);
     hzState.day = today;
   }
+  // A streak that missed yesterday is over, even before the next answer resets it.
+  function hzStreak() {
+    var today = hzToday();
+    return hzState.day === today || hzState.day === hzAddDays(today, -1) ? (hzState.streak || 0) : 0;
+  }
   function hzBox(key) { return hzState.srs[key] ? hzState.srs[key][0] : -1; }
-  function hzIsDue(key) { return !!hzState.srs[key] && hzState.srs[key][1] <= isoOf(new Date()); }
-  function hzGrade(key, correct) {
-    var today = isoOf(new Date()), item = hzState.srs[key];
+  function hzIsDue(key) { return !!hzState.srs[key] && hzState.srs[key][1] <= hzToday(); }
+  function hzSrs(key, correct) {
+    var today = hzToday(), item = hzState.srs[key];
     var box = item ? item[0] : 0, wasDue = !item || item[1] <= today;
     if (correct) { if (wasDue) box = Math.min(box + 1, HZ_MAX_BOX); } else box = Math.max(box - 1, 0);
     var nextReview = correct && !wasDue ? item[1] : hzAddDays(today, correct ? HZ_INTERVALS[box] : 0);
     hzState.srs[key] = [box, nextReview];
-    if (correct) hzState.xp = (hzState.xp || 0) + HZ_XP_RIGHT;
     hzTouchStreak();
     hzSave();
   }
+  function hzGrade(key, correct) {
+    hzSrs(key, correct);
+    if (correct) hzAddXp(HZ_XP_RIGHT);
+  }
   function hzSetKnown(key) {
-    var today = isoOf(new Date());
-    hzState.srs[key] = [HZ_KNOWN_BOX, hzAddDays(today, HZ_INTERVALS[HZ_KNOWN_BOX])];
+    hzState.srs[key] = [HZ_KNOWN_BOX, hzAddDays(hzToday(), HZ_INTERVALS[HZ_KNOWN_BOX])];
     hzSave();
   }
   function hzDueKeys() {
     return Object.keys(hzState.srs).filter(hzIsDue);
   }
+  function hzCounts() {
+    var counts = { learning: 0, known: 0, words: Object.keys(hzState.words).length, forged: Object.keys(hzState.forged).length, drawn: Object.keys(hzArt).length, boards: hzState.boards || 0, streak: Math.max(hzState.bestStreak || 0, hzStreak()) };
+    Object.keys(hzState.srs).forEach(function (key) {
+      if (!hzDb.byChar[key]) return;
+      if (hzState.srs[key][0] >= HZ_KNOWN_BOX) counts.known++; else counts.learning++;
+    });
+    return counts;
+  }
+
+  // ---------- XP, ranks and the daily goal ----------
+  // Rank n starts at 25 * n * (n - 1) XP: 0, 50, 150, 300, 500...
+  function hzRank(xp) { return Math.floor((1 + Math.sqrt(1 + 4 * xp / HZ_RANK_XP)) / 2); }
+  function hzRankFloor(rank) { return HZ_RANK_XP * rank * (rank - 1); }
+  function hzGoal() { return hzState.goal || HZ_GOALS[1]; }
+  function hzTodayXp() { return hzState.days[hzToday()] || 0; }
+  function hzTrimDays() {
+    var keys = Object.keys(hzState.days).sort();
+    keys.slice(0, Math.max(0, keys.length - HZ_DAYS_KEPT)).forEach(function (key) { delete hzState.days[key]; });
+  }
+  function hzAddXp(amount) {
+    if (!amount) return;
+    var before = hzState.xp || 0, earned = hzTodayXp();
+    hzState.xp = before + amount;
+    hzState.days[hzToday()] = earned + amount;
+    hzTouchStreak();
+    hzTrimDays();
+    hzSave();
+    hzHud();
+    hzXpPop(amount);
+    if (hzRank(hzState.xp) > hzRank(before)) hzToast("🎉", hzT("hzRankUp", hzRank(hzState.xp)));
+    if (earned < hzGoal() && earned + amount >= hzGoal()) hzToast("🎯", hzT("hzGoalHit"));
+    hzAchCheck();
+  }
+  function hzXpPop(amount) {
+    var anchor = hzRoot.querySelector(".hz-hud-rank");
+    if (!anchor) return;
+    var pop = hzEl("span", "hz-xp-pop", "+" + amount + " XP");
+    anchor.appendChild(pop);
+    setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1000);
+  }
+  // Toasts sit on the body: a panel is zoomed and animated, which would move a fixed box.
+  function hzToast(icon, text) {
+    if (!hzToastBox) {
+      hzToastBox = hzEl("div", "hz-toasts");
+      hzToastBox.setAttribute("aria-live", "polite");
+      document.body.appendChild(hzToastBox);
+    }
+    var toast = hzEl("div", "hz-toast");
+    toast.appendChild(hzEl("span", "hz-toast-ico", icon));
+    toast.appendChild(hzEl("span", "", text));
+    hzToastBox.appendChild(toast);
+    setTimeout(function () { toast.classList.add("is-out"); }, HZ_TOAST_MS);
+    setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, HZ_TOAST_MS + 320);
+  }
+  function hzRing(cls, percent) {
+    var ring = hzEl("span", cls), filled = Math.max(0, Math.min(100, Math.round(percent)));
+    var arc = filled ? '<circle class="hz-ring-fg" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="' + filled + ' 100"/>' : "";
+    ring.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="hz-ring-bg" cx="18" cy="18" r="15"/>' + arc + "</svg>";
+    return ring;
+  }
+
+  // ---------- pinyin switch ----------
+  // Small pinyin (.hz-py) disappears; the big one (.hz-peek) blurs and a tap shows it once.
+  function hzPinyinApply() { document.body.classList.toggle("hz-nopy", !!hzState.nopy); }
+  function hzPinyinToggle() {
+    hzState.nopy = !hzState.nopy;
+    hzSave();
+    hzPinyinApply();
+    q(".hz-peek.is-shown").forEach(function (node) { node.classList.remove("is-shown"); });
+    hzHud();
+    hzToast("拼", hzT(hzState.nopy ? "hzPinyinOff" : "hzPinyinOn"));
+  }
+  function hzPeek(tag, cls, text) {
+    var node = hzEl(tag, cls + " hz-peek", text);
+    node.title = hzT("hzPinyinPeek");
+    return node;
+  }
 
   // ---------- shell ----------
-  function hzStat(value, label) {
-    var cell = hzEl("div", "hz-stat");
-    cell.appendChild(hzEl("b", "", String(value)));
-    cell.appendChild(hzEl("span", "", label));
-    return cell;
-  }
-  function hzStats() {
-    var box = hzRoot.querySelector(".hz-stats"), keys = Object.keys(hzState.srs), known = 0;
-    keys.forEach(function (key) { if (hzState.srs[key][0] >= HZ_KNOWN_BOX) known++; });
+  function hzHud() {
+    if (!hzRoot || !hzDb) return;
+    var box = hzRoot.querySelector(".hz-hud"), xp = hzState.xp || 0, rank = hzRank(xp), floor = hzRankFloor(rank), next = hzRankFloor(rank + 1);
+    var level = hzEl("div", "hz-hud-rank"), bar = hzEl("span", "hz-hud-bar"), fill = hzEl("i");
     box.innerHTML = "";
-    box.appendChild(hzStat(hzState.streak || 0, hzT("hzStatStreak")));
-    box.appendChild(hzStat(hzState.xp || 0, hzT("hzStatXp")));
-    box.appendChild(hzStat(keys.length - known, hzT("hzStatLearning")));
-    box.appendChild(hzStat(known, hzT("hzStatKnown")));
-    box.appendChild(hzStat(Object.keys(hzState.words).length, hzT("hzStatWords")));
+    level.appendChild(hzEl("b", "", hzT("hzRankShort", rank)));
+    fill.style.width = Math.round((xp - floor) * 100 / (next - floor)) + "%";
+    bar.appendChild(fill);
+    level.appendChild(bar);
+    level.appendChild(hzEl("span", "hz-hud-xp", xp + " XP"));
+    box.appendChild(level);
+    var streak = hzEl("span", "hz-hud-chip" + (hzStreak() ? " is-on" : ""), "🔥 " + hzStreak());
+    streak.title = hzT("hzStatStreak");
+    box.appendChild(streak);
+    var goal = hzBtn("hz-hud-chip hz-hud-goal" + (hzTodayXp() >= hzGoal() ? " is-on" : ""), "", function () { hzGo("home"); });
+    goal.setAttribute("aria-label", hzT("hzGoalToday") + ": " + hzTodayXp() + " / " + hzGoal() + " XP");
+    goal.appendChild(hzRing("hz-ring", hzTodayXp() * 100 / hzGoal()));
+    goal.appendChild(hzEl("span", "", hzTodayXp() + "/" + hzGoal()));
+    box.appendChild(goal);
+    var pinyin = hzBtn("hz-hud-py", "", hzPinyinToggle);
+    pinyin.setAttribute("aria-pressed", String(!hzState.nopy));
+    pinyin.setAttribute("aria-label", hzT("hzPinyinAria"));
+    pinyin.appendChild(hzEl("span", "hz-hud-py-lbl", "pīnyīn"));
+    pinyin.appendChild(hzEl("span", "hz-switch"));
+    box.appendChild(pinyin);
   }
+  // Where the page has to scroll for the strip to sit at the top: a board then fits the screen.
+  function hzTop() {
+    var hud = hzRoot.querySelector(".hz-hud");
+    return hzRoot.querySelector(".hz-app").getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(hud).top) || 0);
+  }
+  function hzFocus() { window.scrollTo(0, hzTop()); }
   function hzGo(name) {
-    q(".hz-view", hzRoot).forEach(function (btn) { btn.setAttribute("aria-pressed", String(btn.getAttribute("data-hzgo") === name)); });
-    q(".hz-pane", hzRoot).forEach(function (pane) { pane.hidden = pane.getAttribute("data-hzpane") !== name; });
     hzState.view = name;
     hzSave();
     hzRefresh();
+    if (name === "lab" || window.scrollY > hzTop()) hzFocus();
   }
   function hzRefresh() {
     if (!hzRoot || !hzDb) return;
-    hzStats();
-    var current = hzState.view || "dict";
+    hzHud();
+    var current = hzRenderers[hzState.view] ? hzState.view : "home";
     q(".hz-view", hzRoot).forEach(function (btn) { btn.setAttribute("aria-pressed", String(btn.getAttribute("data-hzgo") === current)); });
     q(".hz-pane", hzRoot).forEach(function (pane) { pane.hidden = pane.getAttribute("data-hzpane") !== current; });
-    if (hzRenderers[current]) hzRenderers[current]();
+    hzRenderers[current]();
   }
   // A language switch mid-game would mix languages: only idle panes redraw.
   function hzLangChanged() {
-    if (!hzRoot || !hzDb || (hzGame && !hzGame.over && hzState.view === "play")) return;
+    if (!hzRoot || !hzDb) return;
+    var view = hzState.view || "home";
+    hzHud();
+    if ((view === "home" && hzGame && !hzGame.over) || (view === "draw" && hzDraw)) return;
     hzRefresh();
   }
   function hzLevelChips(selected, levels, onPick) {
@@ -3028,22 +3425,63 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     });
     return row;
   }
+  function hzLevelSelect(onPick) {
+    var select = hzEl("select", "hz-level");
+    select.setAttribute("aria-label", hzT("hzLevelAria"));
+    HZ_STUDY_LEVELS.forEach(function (level) {
+      var option = hzEl("option", "", hzLevelName(level));
+      option.value = level;
+      option.selected = level === hzLevel();
+      select.appendChild(option);
+    });
+    select.addEventListener("change", function () {
+      hzState.level = Number(select.value);
+      hzSave();
+      onPick();
+    });
+    return select;
+  }
   function hzSayBtn(text, cls) {
     var btn = hzBtn("say-btn " + (cls || ""), "🔊", function (ev) { ev.stopPropagation(); sayLocal(text); });
     btn.setAttribute("aria-label", hzT("hzListen"));
     btn.hidden = !canSpeak;
     return btn;
   }
+  function hzProgress(done, total, cls) {
+    var bar = hzEl("div", "st-prog " + (cls || "")), fill = hzEl("i");
+    fill.style.width = (total ? Math.min(100, done * 100 / total) : 0) + "%";
+    bar.appendChild(fill);
+    return bar;
+  }
+  // A short burst of confetti over a card, for the moments worth celebrating.
+  function hzConfetti(host) {
+    var colors = ["var(--accent)", "var(--hz-gold)", "var(--hz-right)", "var(--hz-pink)"], layer = hzEl("div", "hz-confetti");
+    for (var index = 0; index < 22; index++) {
+      var bit = hzEl("i");
+      bit.style.left = (4 + Math.random() * 92) + "%";
+      bit.style.background = colors[index % colors.length];
+      bit.style.animationDelay = Math.round(Math.random() * 180) + "ms";
+      bit.style.setProperty("--hz-spin", Math.round(Math.random() * 540 - 270) + "deg");
+      layer.appendChild(bit);
+    }
+    host.appendChild(layer);
+    setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1500);
+  }
   if (hzRoot) {
+    hzPinyinApply();
     q(".hz-view", hzRoot).forEach(function (btn) {
       btn.addEventListener("click", function () { hzGo(btn.getAttribute("data-hzgo")); });
     });
     hzRoot.querySelector(".hz-retry").addEventListener("click", hzOpen);
+    document.addEventListener("click", function (ev) {
+      var peek = ev.target.closest ? ev.target.closest(".hz-peek") : null;
+      if (peek && document.body.classList.contains("hz-nopy")) peek.classList.toggle("is-shown");
+    });
   }
 
   // ---------- Hanzi tab: dictionary ----------
-  var HZ_PAGE = 120, HZ_SEARCH_WORDS = 40, HZ_SHEET_WORDS = 14, HZ_WRITER_URL = "https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js", HZ_WRITER_SIZE = 168;
-  var hzDict = { level: 1, query: "", shown: HZ_PAGE }, hzSearchTimer = null, hzSheetStack = [], hzWriterReady = null;
+  var HZ_PAGE = 120, HZ_SEARCH_WORDS = 40, HZ_SHEET_WORDS = 14, HZ_SHEET_BONUS = 30, HZ_WRITER_URL = "https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js", HZ_WRITER_SIZE = 168;
+  var hzDict = { level: 1, query: "", shown: HZ_PAGE }, hzSearchTimer = null, hzSheetStack = [], hzSheetMore = {}, hzWriterReady = null;
 
   function hzStateClass(key) {
     var box = hzBox(key);
@@ -3083,11 +3521,13 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     if (match.whole.test(meaning)) return 1;
     return match.start.test(meaning) ? 2 : -1;
   }
+  // HSK words first, then the bonus ones (CC-CEDICT), once they have loaded.
+  function hzAllWords() { return hzDb.words.concat(hzDb.extraList || []); }
   function hzSearchWords(query) {
-    var latin = hzLatin(query), buckets = [[], [], []], exact = hzDb.words.filter(function (word) { return word.w.indexOf(query) >= 0; });
+    var latin = hzLatin(query), buckets = [[], [], []], all = hzAllWords(), exact = all.filter(function (word) { return word.w.indexOf(query) >= 0; });
     if (exact.length || !latin) return exact.slice(0, HZ_SEARCH_WORDS);
     var match = hzMeaningMatchers(latin);
-    hzDb.words.forEach(function (word) {
+    all.forEach(function (word) {
       var score = hzScoreWord(word, latin, match);
       if (score >= 0) buckets[score].push(word);
     });
@@ -3096,16 +3536,17 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
   function hzTile(entry) {
     var tile = hzBtn("hz-tile" + hzStateClass(entry.ch), "", function () { hzSheetOpen(["c", entry.ch], true); });
     tile.appendChild(hzHan("span", "hz-tile-ch", entry.ch));
-    tile.appendChild(hzEl("span", "hz-tile-py", entry.py.split(", ")[0]));
+    tile.appendChild(hzEl("span", "hz-tile-py hz-py", entry.py.split(", ")[0]));
     return tile;
   }
   function hzWordRow(word) {
     var row = hzBtn("hz-word" + (hzState.words[word.w] ? " is-found" : ""), "", function () { hzSheetOpen(["w", word.w], !hzSheetStack.length); });
     row.appendChild(hzHan("span", "hz-word-w", word.w));
     var info = hzEl("span", "hz-word-info");
-    info.appendChild(hzEl("span", "hz-word-py", word.py));
+    info.appendChild(hzEl("span", "hz-word-py hz-py", word.py));
     info.appendChild(hzEl("span", "hz-word-tr", hzMeaning(word)));
     row.appendChild(info);
+    if (word.bonus) row.appendChild(hzEl("span", "hz-word-tag", "✨"));
     return row;
   }
   function hzGrid(list, limit) {
@@ -3161,19 +3602,23 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     bar.appendChild(hzBtn("td-act hz-sheet-x", "✕ " + hzT("hzClose"), function () { sheet.close(); }));
     return bar;
   }
-  function hzSheetDraw() {
-    var sheet = hzSheet(), target = hzSheetStack[hzSheetStack.length - 1];
+  // keep = same page redrawn (a list grew): the scroll stays where it was.
+  function hzSheetDraw(keep) {
+    var sheet = hzSheet(), target = hzSheetStack[hzSheetStack.length - 1], scroll = sheet.scrollTop;
     sheet.innerHTML = "";
     sheet.appendChild(hzSheetBar(sheet));
-    sheet.appendChild(target[0] === "c" ? hzCharBody(hzDb.byChar[target[1]]) : hzWordBody(hzDb.byWord[target[1]]));
-    sheet.scrollTop = 0;
+    sheet.appendChild(target[0] === "c" ? hzCharBody(hzDb.byChar[target[1]]) : hzWordBody(hzWordOf(target[1])));
+    sheet.scrollTop = keep === true ? scroll : 0;
   }
   function hzPartChip(ch, label) {
     var part = hzDb.byChar[ch], chip = hzBtn("hz-part", "", function () { if (part) hzSheetOpen(["c", ch]); });
     chip.disabled = !part;
     chip.appendChild(hzHan("b", "", ch));
-    var text = part ? [part.py.split(", ")[0], hzMeaning(part)].filter(Boolean).join(" · ") : "";
-    chip.appendChild(hzEl("span", "", (label ? label + ": " : "") + text));
+    var text = hzEl("span", "hz-part-txt");
+    if (label) text.appendChild(hzEl("i", "hz-part-role", label));
+    if (part && part.py) text.appendChild(hzEl("span", "hz-part-py hz-py", part.py.split(", ")[0]));
+    if (part) text.appendChild(hzEl("span", "", hzMeaning(part)));
+    chip.appendChild(text);
     return chip;
   }
   function hzBuiltBlock(entry) {
@@ -3189,21 +3634,39 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     block.appendChild(row);
     return block;
   }
+  // A list that starts short and grows on request; the sheet remembers how far it was opened.
+  function hzSheetList(block, key, words, size) {
+    var shown = hzSheetMore[key] || size;
+    words.slice(0, shown).forEach(function (word) { block.appendChild(hzWordRow(word)); });
+    if (words.length > shown) block.appendChild(hzBtn("td-act hz-reveal", hzT("hzMoreCount", words.length - shown), function () {
+      hzSheetMore[key] = shown + size * 3;
+      hzSheetDraw(true);
+    }));
+  }
   function hzWordsBlock(entry) {
-    var words = hzDb.charWords[entry.ch] || [], block = hzEl("div", "hz-block");
-    if (!words.length) return block;
-    block.appendChild(hzEl("h3", "hz-h", hzT("hzWordsWith", entry.ch)));
-    words.slice(0, HZ_SHEET_WORDS).forEach(function (word) { block.appendChild(hzWordRow(word)); });
+    var words = hzDb.charWords[entry.ch] || [], bonus = (hzDb.extraByChar && hzDb.extraByChar[entry.ch]) || [], block = hzEl("div", "hz-block");
+    if (words.length) {
+      block.appendChild(hzEl("h3", "hz-h", hzT("hzWordsWith", entry.ch) + " · " + words.length));
+      hzSheetList(block, "w" + entry.ch, words, HZ_SHEET_WORDS);
+    }
+    if (!bonus.length) return block;
+    block.appendChild(hzEl("h3", "hz-h", "✨ " + hzT("hzBonusWith", entry.ch) + " · " + bonus.length));
+    if (hzSheetMore["x" + entry.ch]) hzSheetList(block, "x" + entry.ch, bonus, HZ_SHEET_BONUS);
+    else block.appendChild(hzBtn("td-act hz-reveal", hzT("hzBonusShow", bonus.length), function () {
+      hzSheetMore["x" + entry.ch] = HZ_SHEET_BONUS;
+      hzSheetDraw(true);
+    }));
     return block;
   }
   function hzCharActions(entry) {
     var row = hzEl("div", "hz-sheet-acts"), mastered = hzBox(entry.ch) >= HZ_KNOWN_BOX;
     var know = hzBtn("st-btn hz-know", mastered ? "✓ " + hzT("hzKnown") : hzT("hzKnowIt"), function () {
-      hzSetKnown(entry.ch); hzStats(); hzSheetDraw();
+      hzSetKnown(entry.ch); hzHud(); hzSheetDraw();
     });
     know.disabled = mastered;
     row.appendChild(know);
-    if (hzDb.charWords[entry.ch]) row.appendChild(hzBtn("st-btn", "🧪 " + hzT("hzCombineIt"), function () {
+    row.appendChild(hzBtn("st-btn", "✍️ " + hzT("hzDrawIt"), function () { hzDrawStart([entry]); }));
+    if (hzDb.charWords[entry.ch]) row.appendChild(hzBtn("st-btn", "🧩 " + hzT("hzCombineIt"), function () {
       hzSheet().close(); hzLabStartWith(entry.ch);
     }));
     return row;
@@ -3219,13 +3682,25 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     wrap.appendChild(note);
     return wrap;
   }
+  // The player's last drawing of this character, next to the printed one.
+  function hzMineBlock(entry) {
+    var art = hzArt[entry.ch], block = hzEl("div", "hz-block"), row = hzEl("div", "hz-mine");
+    if (!art) return block;
+    block.appendChild(hzEl("h3", "hz-h", hzT("hzDrawYours")));
+    row.appendChild(hzArtSvg(art[2], "hz-art hz-art-mine"));
+    row.appendChild(hzHan("span", "hz-mine-model", entry.ch));
+    row.appendChild(hzStars(art[0], "hz-stars"));
+    block.appendChild(row);
+    return block;
+  }
   function hzCharBody(entry) {
     var body = hzEl("div", "hz-sheet-body");
     body.appendChild(hzStrokeBox(entry));
-    body.appendChild(hzEl("p", "hz-big-py", entry.py));
+    body.appendChild(hzPeek("p", "hz-big-py", entry.py));
     body.appendChild(hzEl("p", "hz-big-tr", hzMeaning(entry)));
     if (entry.lv > 0) body.appendChild(hzEl("p", "hz-tag", hzLevelName(entry.lv)));
     body.appendChild(hzCharActions(entry));
+    body.appendChild(hzMineBlock(entry));
     body.appendChild(hzBuiltBlock(entry));
     body.appendChild(hzWordsBlock(entry));
     return body;
@@ -3235,9 +3710,9 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     head.appendChild(hzHan("div", "hz-big-w", word.w));
     head.appendChild(hzSayBtn(word.w));
     body.appendChild(head);
-    body.appendChild(hzEl("p", "hz-big-py", word.py));
+    body.appendChild(hzPeek("p", "hz-big-py", word.py));
     body.appendChild(hzEl("p", "hz-big-tr", hzMeaning(word)));
-    body.appendChild(hzEl("p", "hz-tag", hzLevelName(word.lv)));
+    body.appendChild(hzEl("p", "hz-tag", word.bonus ? "✨ " + hzT("hzBonus") : hzLevelName(word.lv)));
     block.appendChild(hzEl("h3", "hz-h", hzT("hzInWord")));
     word.chars.forEach(function (ch) { row.appendChild(hzPartChip(ch, "")); });
     block.appendChild(row);
@@ -3273,176 +3748,1000 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
       if (trace) writer.quiz(); else writer.animateCharacter();
     }).catch(function () { hzStrokeFail(stage, ch, note); });
   }
-  if (hzRoot) hzSheet().addEventListener("close", function () { hzSheetStack = []; });
+  if (hzRoot) hzSheet().addEventListener("close", function () { hzSheetStack = []; hzSheetMore = {}; });
+
+  // ---------- Hanzi tab: drag and drop ----------
+  var HZ_DRAG_START = 6, HZ_DROP_PAD_X = 20, HZ_DROP_PAD_Y = 36, HZ_FLIP_MS = 130, HZ_SETTLE_MS = 150, HZ_FLY_MS = 190, HZ_CLICK_GUARD_MS = 350;
+  var hzDragS = null, hzDragEnded = 0;
+
+  // spec: zone() the row that receives pieces, area() the box that counts as "over it",
+  // items the selector of the pieces already there, tail() the node new pieces go before,
+  // sortable when the piece already lives in the zone, full() when the zone takes no more,
+  // onDrop(index) with -1 for "dropped outside", onCancel().
+  function hzDragBind(node, spec) {
+    node.addEventListener("pointerdown", function (ev) {
+      if (hzDragS || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      hzDragS = { node: node, spec: spec, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, live: false, over: false, index: -1, lock: 0 };
+      document.addEventListener("pointermove", hzDragMove, { passive: false });
+      document.addEventListener("pointerup", hzDragUp);
+      document.addEventListener("pointercancel", hzDragCancel);
+    });
+  }
+  function hzDragJustEnded() { return Date.now() - hzDragEnded < HZ_CLICK_GUARD_MS; }
+  function hzDragUnlisten() {
+    document.removeEventListener("pointermove", hzDragMove, { passive: false });
+    document.removeEventListener("pointerup", hzDragUp);
+    document.removeEventListener("pointercancel", hzDragCancel);
+  }
+  // Slides the children of a box from where they were to where a change left them.
+  function hzFlip(host, change) {
+    var nodes = Array.prototype.slice.call(host.children), zoom = hzZoom();
+    var before = nodes.map(function (node) { return node.getBoundingClientRect(); });
+    change();
+    nodes.forEach(function (node, pos) {
+      if (!node.parentNode || !before[pos].width) return;
+      var after = node.getBoundingClientRect();
+      var dx = (before[pos].left - after.left) / zoom, dy = (before[pos].top - after.top) / zoom;
+      if (!after.width || (!dx && !dy)) return;
+      node.style.transition = "none";
+      node.style.transform = "translate(" + dx + "px," + dy + "px)";
+      node.getBoundingClientRect();
+      node.style.transition = "transform " + HZ_FLIP_MS + "ms var(--ease)";
+      node.style.transform = "";
+    });
+  }
+  // Makes a freshly drawn node arrive from where its source was.
+  function hzFlyFrom(node, from) {
+    if (!node || !from) return;
+    var rect = node.getBoundingClientRect(), zoom = hzZoom();
+    node.style.transition = "none";
+    node.style.transform = "translate(" + ((from.left - rect.left) / zoom) + "px," + ((from.top - rect.top) / zoom) + "px)";
+    node.getBoundingClientRect();
+    node.style.transition = "transform " + HZ_FLY_MS + "ms var(--ease)";
+    node.style.transform = "";
+  }
+  function hzDragLift(drag) {
+    var rect = drag.node.getBoundingClientRect(), zoom = hzZoom(), ghost = hzEl("div", "hz-ghost"), copy = drag.node.cloneNode(true);
+    drag.live = true;
+    drag.zone = drag.spec.zone();
+    drag.area = drag.spec.area ? drag.spec.area() : drag.zone;
+    drag.grabX = drag.x0 - rect.left;
+    drag.grabY = drag.y0 - rect.top;
+    copy.classList.remove("is-hint", "is-used");
+    copy.style.width = (rect.width / zoom) + "px";
+    copy.style.height = (rect.height / zoom) + "px";
+    copy.style.zoom = zoom;
+    ghost.appendChild(copy);
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+    if (drag.spec.sortable) {
+      drag.hole = drag.node;
+      drag.node.classList.add("is-hole");
+      drag.over = true;
+      drag.index = drag.spec.index;
+    } else {
+      drag.hole = hzEl("span", "hz-slot is-hole");
+      drag.node.classList.add("is-lifted");
+    }
+    document.body.classList.add("hz-dragging");
+    hzBuzz(8);
+  }
+  function hzDragPlace(drag, x, y) {
+    drag.ghost.style.transform = "translate3d(" + (x - drag.grabX) + "px," + (y - drag.grabY) + "px,0)";
+  }
+  // index -1 closes the gap: the piece is outside the zone.
+  function hzDragShift(drag, index, others) {
+    var hole = drag.hole, zone = drag.zone;
+    hzFlip(zone, function () {
+      if (index >= 0) {
+        hole.classList.remove("is-out");
+        zone.insertBefore(hole, others[index] || drag.spec.tail());
+      } else if (drag.spec.sortable) hole.classList.add("is-out");
+      else if (hole.parentNode) hole.parentNode.removeChild(hole);
+    });
+    drag.over = index >= 0;
+    drag.index = index;
+    drag.lock = Date.now() + HZ_FLIP_MS;
+    if (index >= 0) hzBuzz(4);
+  }
+  function hzDragOver(drag, x, y) {
+    var spec = drag.spec, box = drag.area.getBoundingClientRect();
+    var inside = x > box.left - HZ_DROP_PAD_X && x < box.right + HZ_DROP_PAD_X && y > box.top - HZ_DROP_PAD_Y && y < box.bottom + HZ_DROP_PAD_Y;
+    var blocked = !spec.sortable && spec.full();
+    drag.area.classList.toggle("is-over", inside && !blocked);
+    drag.area.classList.toggle("is-full", inside && blocked);
+    drag.ghost.classList.toggle("is-leaving", !!spec.sortable && !inside);
+    // While the neighbours are still sliding their boxes lie about where they are.
+    if (Date.now() < drag.lock) return;
+    if (!inside || blocked) {
+      if (drag.over) hzDragShift(drag, -1);
+      return;
+    }
+    var others = q(spec.items, drag.zone).filter(function (node) { return node !== drag.hole; }), index = 0;
+    others.forEach(function (node) {
+      var rect = node.getBoundingClientRect();
+      if (x > rect.left + rect.width / 2) index++;
+    });
+    if (!drag.over || index !== drag.index) hzDragShift(drag, index, others);
+  }
+  function hzDragMove(ev) {
+    var drag = hzDragS;
+    if (!drag || drag.done || ev.pointerId !== drag.id) return;
+    var dx = ev.clientX - drag.x0, dy = ev.clientY - drag.y0;
+    if (!drag.live) {
+      if (dx * dx + dy * dy < HZ_DRAG_START * HZ_DRAG_START) return;
+      hzDragLift(drag);
+    }
+    ev.preventDefault();
+    hzDragPlace(drag, ev.clientX, ev.clientY);
+    hzDragOver(drag, ev.clientX, ev.clientY);
+  }
+  function hzDragClear(drag) {
+    if (drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+    if (!drag.spec.sortable && drag.hole.parentNode) drag.hole.parentNode.removeChild(drag.hole);
+    drag.node.classList.remove("is-hole", "is-lifted", "is-out");
+    drag.area.classList.remove("is-over", "is-full");
+    document.body.classList.remove("hz-dragging");
+    hzDragS = null;
+  }
+  function hzDragUp(ev) {
+    var drag = hzDragS;
+    if (!drag || drag.done || ev.pointerId !== drag.id) return;
+    hzDragUnlisten();
+    if (!drag.live) { hzDragS = null; return; }
+    // The ghost flies to the gap (or back to the tray) before the board redraws.
+    var index = drag.over ? drag.index : -1, home = index >= 0 ? drag.hole : (drag.spec.sortable ? null : drag.node);
+    drag.done = true;
+    hzDragEnded = Date.now();
+    drag.ghost.classList.add("is-settling");
+    if (home) {
+      var rect = home.getBoundingClientRect();
+      drag.ghost.style.transform = "translate3d(" + rect.left + "px," + rect.top + "px,0)";
+    } else drag.ghost.classList.add("is-gone");
+    setTimeout(function () {
+      hzDragClear(drag);
+      drag.spec.onDrop(index);
+    }, HZ_SETTLE_MS);
+  }
+  function hzDragCancel(ev) {
+    var drag = hzDragS;
+    if (!drag || drag.done || ev.pointerId !== drag.id) return;
+    hzDragUnlisten();
+    if (!drag.live) { hzDragS = null; return; }
+    hzDragEnded = Date.now();
+    hzDragClear(drag);
+    drag.spec.onCancel();
+  }
 
   // ---------- Hanzi tab: combine lab ----------
-  var HZ_TRAY = 12, HZ_PARTNERS = 5, HZ_COLLECTION_SHOWN = 60;
-  var hzLab = { seq: [], tray: [], msg: "", msgKind: "", found: null, hint: "", wrong: "" };
+  var HZ_BENCH_MAX = 4, HZ_TARGETS = 5, HZ_TARGETS_MAX = 6, HZ_TRAY_SIZE = 10, HZ_GROW_NEW = 2, HZ_SEED_POOL = 500;
+  var HZ_MISS_MS = 1100, HZ_WIN_MS = 620, HZ_COLLECTION_SHOWN = 24, HZ_COLLECTION_PAGE = 60, HZ_BONUS_SHOWN = 40;
+  // A cleared tray is worth about one quiz lesson (some 50 XP).
+  var HZ_XP_TARGET = 5, HZ_XP_HINTED = 2, HZ_XP_BONUS = 3, HZ_XP_AGAIN = 1, HZ_XP_BOARD = 8, HZ_XP_PERFECT = 5, HZ_COMBO_STEP = 1, HZ_COMBO_CAP = 3, HZ_STAR_HINTS = 2;
+  var hzLab = null, hzLabTimer = null, hzLabSeed = "", hzLabShown = HZ_COLLECTION_SHOWN;
 
-  function hzLevel() { return hzState.level || 1; }
-  function hzLabWords() { return hzDb.words.filter(function (word) { return word.lv <= hzLevel(); }); }
-  function hzOpenWords() { return hzLabWords().filter(function (word) { return !hzState.words[word.w]; }); }
-  function hzUnique(list) { return list.filter(function (item, pos) { return list.indexOf(item) === pos; }); }
-  function hzRandomPieces(count, excluded) {
-    var open = hzOpenWords(), pool = [];
-    hzShuffle(open.length ? open : hzLabWords()).slice(0, count * 2).forEach(function (word) { pool = pool.concat(word.chars); });
-    return hzUnique(pool).filter(function (ch) { return excluded.indexOf(ch) < 0; }).slice(0, count);
-  }
-  // Characters that continue the sequence in hand, from words still to find.
-  function hzPartners(seq) {
-    var prefix = seq.join(""), size = seq.length, partners = [];
-    hzOpenWords().forEach(function (word) {
-      if (word.w.indexOf(prefix) === 0 && word.chars.length > size) partners.push(word.chars[size]);
-      if (size === 1 && word.chars.length === 2 && word.chars[1] === seq[0]) partners.push(word.chars[0]);
+  // Two games on the same board: characters into words (w), components into characters (c).
+  var hzLabKits = {
+    w: {
+      sheet: "w", ordered: true,
+      pool: function (level) { return hzDb.words.filter(function (word) { return word.lv <= level && word.chars.length <= HZ_BENCH_MAX; }); },
+      id: function (word) { return word.w; },
+      bits: function (word) { return word.chars; },
+      owned: function (id) { return !!hzState.words[id]; },
+      own: function (id) { hzState.words[id] = 1; },
+      find: function (bench) { var word = hzWordOf(bench.join("")); return word ? [word] : []; },
+      seeded: function (piece) { return (hzDb.charWords[piece] || []).filter(function (word) { return word.chars.length <= HZ_BENCH_MAX; }); }
+    },
+    c: {
+      sheet: "c", ordered: false,
+      pool: function (level) { return hzDb.chars.filter(function (entry) { return entry.lv <= level && entry.forge; }); },
+      id: function (entry) { return entry.ch; },
+      bits: function (entry) { return entry.bits; },
+      owned: function (id) { return !!hzState.forged[id]; },
+      own: function (id) { hzState.forged[id] = 1; },
+      find: function (bench) { return hzDb.byParts[hzPartsKey(bench)] || []; },
+      seeded: function () { return []; }
+    }
+  };
+  function hzLabMode() { return hzState.labMode === "c" ? "c" : "w"; }
+  function hzLabKit() { return hzLabKits[hzLab.mode]; }
+  function hzLabFits(bits, tray) { return bits.every(function (bit) { return tray.indexOf(bit) >= 0; }); }
+  // Is the bench a part of these pieces, with at least one still missing?
+  function hzLabPartOf(bench, bits) {
+    var left = bits.slice();
+    return bench.length < bits.length && bench.every(function (bit) {
+      var pos = left.indexOf(bit);
+      if (pos >= 0) left.splice(pos, 1);
+      return pos >= 0;
     });
-    return hzUnique(partners);
   }
-  function hzWordsLeft(ch) {
-    return hzOpenWords().filter(function (word) { return word.chars.indexOf(ch) >= 0; }).length;
+  function hzLabOrders(list) {
+    if (list.length < 2) return [list];
+    var out = [];
+    list.forEach(function (item, pos) {
+      hzLabOrders(list.slice(0, pos).concat(list.slice(pos + 1))).forEach(function (rest) { out.push([item].concat(rest)); });
+    });
+    return out;
   }
-  function hzLabDeal() {
-    var partners = hzLab.seq.length ? hzShuffle(hzPartners(hzLab.seq)).slice(0, HZ_PARTNERS) : [];
-    var fill = hzRandomPieces(HZ_TRAY - partners.length, partners.concat(hzLab.seq));
-    hzLab.tray = hzShuffle(partners.concat(fill));
-    hzLab.hint = "";
-    hzLab.wrong = "";
+
+  // ---------- dealing a board ----------
+  // Every answer the tray can build, whatever its level.
+  function hzLabAnswers(mode, tray) {
+    var seen = {}, out = [];
+    function take(item, id, bits) {
+      if (seen[id] || bits.length < 2 || bits.length > HZ_BENCH_MAX || !hzLabFits(bits, tray)) return;
+      seen[id] = true;
+      out.push(item);
+    }
+    if (mode === "c") {
+      hzDb.chars.forEach(function (entry) { if (entry.forge && entry.lv < HZ_OTHER) take(entry, entry.ch, entry.bits); });
+      return out;
+    }
+    tray.forEach(function (ch) {
+      (hzDb.charWords[ch] || []).forEach(function (word) { take(word, word.w, word.chars); });
+      ((hzDb.extraByChar && hzDb.extraByChar[ch]) || []).forEach(function (word) { take(word, word.w, word.chars); });
+    });
+    return out;
   }
-  function hzLabSelect(ch) {
-    hzLab.seq = [ch];
-    hzLab.found = null;
-    hzLab.msg = "";
-    hzLabDeal();
-    hzRenderLab();
+  // Two clues with the same wording could not be told apart.
+  function hzLabSameClue(chosen, item) {
+    return chosen.some(function (other) { return hzMeaning(other) === hzMeaning(item); });
+  }
+  // Grows the tray one answer at a time: first the ones that reuse a piece, so
+  // few pieces hide several answers, then anything that still fits.
+  function hzLabGrow(kit, chosen, tray, candidates) {
+    [1, 0].forEach(function (shared) {
+      candidates.forEach(function (item) {
+        if (chosen.length >= HZ_TARGETS || chosen.indexOf(item) >= 0 || hzLabSameClue(chosen, item)) return;
+        var bits = hzUnique(kit.bits(item)), added = bits.filter(function (bit) { return tray.indexOf(bit) < 0; });
+        if (bits.length - added.length < shared || added.length > HZ_GROW_NEW || tray.length + added.length > HZ_TRAY_SIZE) return;
+        chosen.push(item);
+        added.forEach(function (bit) { tray.push(bit); });
+      });
+    });
+  }
+  function hzLabPad(kit, chosen, tray, candidates) {
+    candidates.forEach(function (item) {
+      if (chosen.indexOf(item) >= 0) return;
+      kit.bits(item).forEach(function (bit) { if (tray.length < HZ_TRAY_SIZE && tray.indexOf(bit) < 0) tray.push(bit); });
+    });
+  }
+  function hzLabPool(board) {
+    var targets = board.targets.map(function (target) { return target.item; });
+    board.pool = hzLabAnswers(board.mode, board.tray).filter(function (item) { return targets.indexOf(item) < 0; });
+    board.bonus.forEach(function (item) { if (board.pool.indexOf(item) < 0) board.pool.push(item); });
+  }
+  function hzLabNew(seedPiece) {
+    var mode = hzLabMode(), kit = hzLabKits[mode], level = hzLevel(), pool = kit.pool(level);
+    var open = pool.filter(function (item) { return !kit.owned(kit.id(item)); });
+    var source = open.length >= HZ_TARGETS ? open : pool;
+    var fresh = source.filter(function (item) { return item.lv === level; });
+    if (fresh.length < HZ_TARGETS) fresh = source;
+    var seeds = seedPiece ? kit.seeded(seedPiece) : [], candidates = hzShuffle(fresh).slice(0, HZ_SEED_POOL);
+    var seedsInLevel = seeds.filter(function (item) { return item.lv <= level; });
+    if (seedsInLevel.length) seeds = seedsInLevel;
+    var first = hzPick(seeds.length ? seeds : fresh), chosen = [first], tray = hzUnique(kit.bits(first));
+    hzLabGrow(kit, chosen, tray, candidates);
+    hzLabPad(kit, chosen, tray, candidates);
+    // Other level answers that happen to fit join the clues, fresh ones first.
+    var fits = hzLabAnswers(mode, tray).filter(function (item) { return !item.bonus && item.lv <= level && chosen.indexOf(item) < 0; });
+    fits.sort(function (left, right) { return kit.owned(kit.id(left)) - kit.owned(kit.id(right)); });
+    fits.forEach(function (item) { if (chosen.length < HZ_TARGETS_MAX && !hzLabSameClue(chosen, item)) chosen.push(item); });
+    var board = {
+      mode: mode, level: level, tray: hzShuffle(tray), bench: [], bonus: [], pool: [], combo: 0, misses: 0, hints: 0, xp: 0,
+      msg: "", kind: "", focus: "", glow: "", last: null, flash: null, done: false, replay: open.length < HZ_TARGETS,
+      targets: hzShuffle(chosen).map(function (item) { return { id: kit.id(item), item: item, bits: kit.bits(item), found: false, shown: 0, hinted: false }; })
+    };
+    hzLabPool(board);
+    return board;
+  }
+  // The bonus words arrive after the first board: its bonus list grows then.
+  function hzLabExtraReady() {
+    if (!hzLab || hzLab.mode !== "w") return;
+    hzLabPool(hzLab);
+    if (hzState.view === "lab" && !hzDragS) hzRenderLab();
   }
   function hzLabStartWith(ch) {
-    hzState.view = "lab";
-    hzLabSelect(ch);
+    hzState.labMode = "w";
+    hzLabSeed = ch;
+    hzLab = null;
     hzGo("lab");
   }
-  function hzLabFound(word) {
-    var isNew = !hzState.words[word.w];
-    if (isNew) {
-      hzState.words[word.w] = 1;
-      hzState.xp = (hzState.xp || 0) + HZ_XP_WORD;
-      hzTouchStreak();
-      hzSave();
-    }
-    sayLocal(word.w);
-    hzLab.found = { word: word, isNew: isNew };
-    hzLab.msg = "";
-    hzLab.seq = hzWordsLeft(hzLab.seq[0]) ? [hzLab.seq[0]] : [];
-    hzLabDeal();
-    hzStats();
+
+  // ---------- judging the bench ----------
+  function hzLabHit(bench) {
+    var board = hzLab, kit = hzLabKit(), found = kit.find(bench);
+    if (!found.length) return null;
+    var target = board.targets.filter(function (item) { return !item.found && found.indexOf(item.item) >= 0; })[0];
+    if (target) return { target: target, item: target.item };
+    var used = board.bonus.concat(board.targets.map(function (item) { return item.item; }));
+    var unused = found.filter(function (item) { return used.indexOf(item) < 0; });
+    var pick = unused.filter(function (item) { return !kit.owned(kit.id(item)); })[0] || unused[0];
+    return pick ? { item: pick } : { item: found[0], again: true };
   }
-  function hzLabTry(ch) {
-    var attempt = hzLab.seq.concat([ch]), joined = attempt.join(""), flipped = ch + hzLab.seq[0];
-    hzLab.found = null;
-    if (hzDb.byWord[joined]) hzLabFound(hzDb.byWord[joined]);
-    else if (attempt.length === 2 && hzDb.byWord[flipped]) hzLabFound(hzDb.byWord[flipped]);
-    else if (hzDb.prefixes[joined] && hzPartners(attempt).length) {
-      hzLab.seq = attempt;
-      hzLab.msg = hzT("hzKeepGoing");
-      hzLab.msgKind = "go";
-      hzLabDeal();
-    } else {
-      hzLab.msg = hzT("hzNope", joined);
-      hzLab.msgKind = "no";
-      hzLab.wrong = ch;
+  function hzLabGrowing(bench) {
+    return hzLab.targets.some(function (target) { return !target.found && hzLabPartOf(bench, target.bits); });
+  }
+  function hzLabNear(bench) {
+    var kit = hzLabKit();
+    if (kit.ordered && hzLabOrders(bench).some(function (order) { return kit.find(order).length > 0; })) return "order";
+    return hzLabGrowing(bench) ? "go" : "";
+  }
+  function hzLabSay(text, kind) {
+    hzLab.msg = text;
+    hzLab.kind = kind;
+  }
+  // A hit scores at once; a miss waits a moment, so a bench that is still being
+  // arranged is not counted against the player.
+  function hzLabCheck() {
+    var board = hzLab, bench = board.bench;
+    clearTimeout(hzLabTimer);
+    hzLabSay("", "");
+    if (bench.length < 2) return;
+    var hit = hzLabHit(bench);
+    if (hit) { hzLabScore(hit); return; }
+    var near = hzLabNear(bench);
+    if (near === "order") hzLabSay(hzT("hzLabOrder"), "warn");
+    else if (near === "go") hzLabSay(hzT("hzKeepGoing"), "go");
+    else hzLabTimer = setTimeout(hzLabMiss, HZ_MISS_MS);
+  }
+  function hzLabMiss() {
+    var board = hzLab;
+    if (!board || board.bench.length < 2 || hzState.view !== "lab") return;
+    if (hzDragS) { hzLabTimer = setTimeout(hzLabMiss, HZ_MISS_MS / 2); return; }
+    board.misses++;
+    board.combo = 0;
+    hzLabSay(hzT(board.mode === "c" ? "hzNopeChar" : "hzNope", board.bench.join(board.mode === "c" ? " + " : "")), "no");
+    board.shake = true;
+    hzRenderLab();
+    board.shake = false;
+    hzBuzz(30);
+  }
+  // Stars follow the hints only: trying combinations is the point of the lab,
+  // so a miss costs the combo and the perfect bonus, never a star.
+  function hzLabComplete(board) {
+    board.perfect = !board.hints && !board.misses;
+    board.done = true;
+    board.stars = !board.hints ? 3 : board.hints <= HZ_STAR_HINTS ? 2 : 1;
+    board.reward = HZ_XP_BOARD + (board.perfect ? HZ_XP_PERFECT : 0);
+    board.xp += board.reward;
+    hzState.boards = (hzState.boards || 0) + 1;
+  }
+  function hzLabLine(hit, xp) {
+    return [hit.item.w || hit.item.ch, hzMeaning(hit.item), "+" + xp + " XP"].join(" · ");
+  }
+  function hzLabScore(hit) {
+    var board = hzLab, kit = hzLabKit(), target = hit.target, id = kit.id(hit.item), isNew = !kit.owned(id), xp = HZ_XP_AGAIN;
+    // A bonus on the way to a longer clue stays on the bench: "星期" towards "星期天".
+    var keep = !target && hzLabGrowing(board.bench);
+    if (hit.again) {
+      hzLabSay(hzT("hzFoundAgain"), "go");
+      if (!keep) hzLabFlash(board, "again");
+      return;
     }
+    board.combo++;
+    if (target) {
+      target.found = true;
+      xp = target.hinted ? HZ_XP_HINTED : HZ_XP_TARGET + Math.min(board.combo - 1, HZ_COMBO_CAP) * HZ_COMBO_STEP;
+      hzSrs(id, !target.hinted);
+    } else {
+      board.bonus.push(hit.item);
+      if (board.pool.indexOf(hit.item) < 0) board.pool.push(hit.item);
+      if (isNew) xp = HZ_XP_BONUS;
+    }
+    kit.own(id);
+    board.xp += xp;
+    board.focus = "";
+    board.glow = "";
+    board.last = { id: id, item: hit.item, xp: xp, target: !!target, isNew: isNew };
+    if (keep) hzLabSay((target ? "✓ " : "✨ ") + hzLabLine(hit, xp), "win");
+    else hzLabFlash(board, "win");
+    var cleared = !board.done && board.targets.every(function (item) { return item.found; });
+    if (cleared) hzLabComplete(board);
+    hzSave();
+    hzAddXp(xp + (cleared ? board.reward : 0));
+    sayLocal(id);
+    hzBuzz(18);
+  }
+  // The pieces glow on the bench for a moment before it empties.
+  function hzLabFlash(board, kind) {
+    board.flash = { bits: board.bench.slice(), kind: kind };
+    board.bench = [];
+    hzLabTimer = setTimeout(function () {
+      board.flash = null;
+      if (hzLab === board && hzState.view === "lab" && !hzDragS) hzRenderLab();
+    }, HZ_WIN_MS);
+  }
+
+  // ---------- moves ----------
+  function hzLabTouch() {
+    hzLab.flash = null;
+    hzLab.last = null;
+  }
+  function hzLabAdd(piece, source) {
+    var board = hzLab, from = source.getBoundingClientRect();
+    if (board.bench.length >= HZ_BENCH_MAX && !board.flash) {
+      hzLabSay(hzT("hzLabFull"), "warn");
+      hzRenderLab();
+      return;
+    }
+    hzLabTouch();
+    board.bench.push(piece);
+    hzLabCheck();
+    hzRenderLab();
+    var bits = q(".hz-bit", hzPane("lab"));
+    hzFlyFrom(bits[bits.length - 1], from);
+  }
+  function hzLabRemove(index) {
+    hzLabTouch();
+    hzLab.bench.splice(index, 1);
+    hzLabCheck();
     hzRenderLab();
   }
-  function hzLabTap(ch) {
-    if (hzLab.seq.length) hzLabTry(ch); else hzLabSelect(ch);
-  }
-  function hzLabHint() {
-    var partners = hzLab.seq.length ? hzPartners(hzLab.seq) : [];
-    var inTray = partners.filter(function (ch) { return hzLab.tray.indexOf(ch) >= 0; });
-    hzLab.hint = inTray.length ? inTray[Math.floor(Math.random() * inTray.length)] : "";
+  // from is the bench position for a bench piece, the piece itself for a tray one.
+  function hzLabDrop(source, from, index) {
+    var bench = hzLab.bench;
+    if (source === "bench") {
+      var piece = bench.splice(from, 1)[0];
+      if (index >= 0) bench.splice(index, 0, piece);
+      hzLabTouch();
+    } else if (index >= 0 && bench.length < HZ_BENCH_MAX) {
+      hzLabTouch();
+      bench.splice(index, 0, from);
+    }
+    hzLabCheck();
     hzRenderLab();
   }
   function hzLabClear() {
-    hzLab.seq = []; hzLab.found = null; hzLab.msg = "";
-    hzLabDeal();
+    hzLabTouch();
+    hzLab.bench = [];
+    hzLabCheck();
     hzRenderLab();
   }
-  function hzLabBench() {
-    var bench = hzEl("div", "hz-bench");
-    hzLab.seq.forEach(function (ch) { bench.appendChild(hzHan("span", "hz-slot is-full", ch)); });
-    bench.appendChild(hzEl("span", "hz-slot", "?"));
-    return bench;
+  function hzLabSkip() {
+    clearTimeout(hzLabTimer);
+    hzLab = null;
+    hzRenderLab();
+  }
+  function hzLabHintable() {
+    return hzLab.targets.filter(function (target) { return !target.found && target.shown < target.bits.length - 1; });
+  }
+  // Shows one more piece of a clue (never the last one). Costs the combo and the full XP.
+  function hzLabHint(target) {
+    var board = hzLab, open = hzLabHintable();
+    var pick = target || open.sort(function (left, right) { return left.shown - right.shown; })[0];
+    if (!pick || open.indexOf(pick) < 0) return;
+    pick.shown++;
+    pick.hinted = true;
+    board.hints++;
+    board.combo = 0;
+    board.glow = pick.bits[pick.shown - 1];
+    board.focus = pick.id;
+    hzRenderLab();
+  }
+  // "女 mulher + 子 filho": how the answer is put together, a ready-made mnemonic.
+  function hzLabRecipe(item) {
+    return hzLabKit().bits(item).map(function (bit) {
+      var entry = hzDb.byChar[bit];
+      return entry ? bit + " " + hzGloss(entry) : bit;
+    }).join(" + ");
+  }
+  function hzLabDrawList(items) {
+    var chars = [];
+    items.forEach(function (item) { chars = chars.concat(item.chars || [item.ch]); });
+    return hzUnique(chars).map(function (ch) { return hzDb.byChar[ch]; }).filter(Boolean);
+  }
+
+  // ---------- drawing the board ----------
+  function hzLabZone() { return hzPane("lab").querySelector(".hz-bench"); }
+  function hzLabArea() { return hzPane("lab").querySelector(".hz-forge"); }
+  function hzLabTail() { return hzLabZone().querySelector(".hz-slot.is-empty"); }
+  function hzLabPiece(piece, cls) {
+    var entry = hzDb.byChar[piece], node = hzEl("button", cls);
+    node.type = "button";
+    node.appendChild(hzHan("span", "hz-piece-ch", piece));
+    if (hzLab.mode === "c") node.appendChild(hzEl("span", "hz-piece-sub", entry ? hzGloss(entry) : ""));
+    else node.appendChild(hzEl("span", "hz-piece-sub hz-py", entry ? entry.py.split(", ")[0] : ""));
+    return node;
+  }
+  function hzLabBar() {
+    var bar = hzEl("div", "hz-lab-bar"), seg = hzEl("div", "hz-seg");
+    seg.setAttribute("role", "group");
+    seg.setAttribute("aria-label", hzT("hzLabModeAria"));
+    [["w", "词", "hzLabWords"], ["c", "字", "hzLabChars"]].forEach(function (mode) {
+      var btn = hzBtn("hz-seg-btn", "", function () { hzState.labMode = mode[0]; hzSave(); hzRenderLab(); });
+      btn.setAttribute("aria-pressed", String(hzLabMode() === mode[0]));
+      btn.appendChild(hzHan("b", "", mode[1]));
+      btn.appendChild(hzEl("span", "", hzT(mode[2])));
+      seg.appendChild(btn);
+    });
+    bar.appendChild(seg);
+    bar.appendChild(hzLevelSelect(hzRenderLab));
+    return bar;
   }
   function hzLabStatus() {
-    if (!hzLab.seq.length) return hzT(hzOpenWords().length ? "hzLabPick" : "hzLevelDone");
-    var left = hzWordsLeft(hzLab.seq[0]);
-    return left ? hzT("hzLabLeft", left) : hzT("hzLabNone");
+    var board = hzLab, row = hzEl("div", "hz-lab-status"), dots = hzEl("span", "hz-dots");
+    var found = board.targets.filter(function (target) { return target.found; }).length;
+    board.targets.forEach(function (target) { dots.appendChild(hzEl("i", target.found ? "is-on" : "")); });
+    row.appendChild(dots);
+    row.appendChild(hzEl("span", "hz-lab-count", found + "/" + board.targets.length));
+    if (board.combo > 1) row.appendChild(hzEl("span", "hz-combo", "🔥 ×" + board.combo));
+    var bonus = hzEl("span", "hz-lab-bonus" + (board.bonus.length ? " is-on" : ""), "✨ " + board.bonus.length + "/" + board.pool.length);
+    bonus.title = hzT("hzBonus");
+    row.appendChild(bonus);
+    return row;
   }
-  function hzLabResult() {
-    var found = hzLab.found, card = hzBtn("hz-found", "", function () { hzSheetOpen(["w", found.word.w], true); });
-    card.appendChild(hzEl("span", "hz-found-tag", hzT(found.isNew ? "hzFound" : "hzFoundAgain")));
-    card.appendChild(hzHan("span", "hz-found-w", found.word.w));
-    card.appendChild(hzEl("span", "hz-found-py", found.word.py));
-    card.appendChild(hzEl("span", "hz-found-tr", hzMeaning(found.word)));
+  function hzLabSlots(target) {
+    var slots = hzHan("span", "hz-clue-slots");
+    if (target.found && hzLab.mode === "c") { slots.appendChild(hzEl("i", "is-full", target.id)); return slots; }
+    target.bits.forEach(function (bit, pos) {
+      var open = target.found || pos < target.shown;
+      slots.appendChild(hzEl("i", open ? "is-full" : "", open ? bit : ""));
+    });
+    return slots;
+  }
+  function hzLabClue(target) {
+    var board = hzLab, focused = board.focus === target.id && !target.found, fresh = board.flash && board.last && board.last.id === target.id;
+    var card = hzEl("div", "hz-clue" + (target.found ? " is-found" : "") + (focused ? " is-focus" : "") + (fresh ? " is-new" : ""));
+    var main = hzBtn("hz-clue-main", "", function () {
+      if (target.found) { hzSheetOpen([hzLabKit().sheet, target.id], true); return; }
+      board.focus = focused ? "" : target.id;
+      hzRenderLab();
+    });
+    var text = hzEl("span", "hz-clue-txt");
+    text.appendChild(hzEl("span", "hz-clue-tr", hzMeaning(target.item)));
+    if (target.found) text.appendChild(hzEl("span", "hz-clue-py hz-py", target.item.py));
+    main.appendChild(hzLabSlots(target));
+    main.appendChild(text);
+    card.appendChild(main);
+    if (!focused) return card;
+    var acts = hzEl("div", "hz-clue-acts"), hint = hzBtn("td-act", "💡 " + hzT("hzLabReveal"), function () { hzLabHint(target); });
+    hint.disabled = target.shown >= target.bits.length - 1;
+    if (canSpeak) acts.appendChild(hzBtn("td-act", "🔊 " + hzT("hzListen"), function () { sayLocal(target.id); }));
+    acts.appendChild(hint);
+    card.appendChild(acts);
     return card;
   }
-  function hzLabTrayNode() {
-    var tray = hzEl("div", "hz-tray");
-    hzLab.tray.forEach(function (ch) {
-      var entry = hzDb.byChar[ch], cls = "hz-piece" + (ch === hzLab.hint ? " is-hint" : "") + (ch === hzLab.wrong ? " is-wrong" : "");
-      var piece = hzBtn(cls, "", function () { hzLabTap(ch); });
-      piece.appendChild(hzHan("span", "hz-piece-ch", ch));
-      piece.appendChild(hzEl("span", "hz-piece-py", entry ? entry.py.split(", ")[0] : ""));
-      tray.appendChild(piece);
+  function hzLabClues() {
+    var grid = hzEl("div", "hz-clues");
+    hzLab.targets.forEach(function (target) { grid.appendChild(hzLabClue(target)); });
+    return grid;
+  }
+  function hzLabChip(item) {
+    var kit = hzLabKit(), id = kit.id(item), chip = hzHan("button", "hz-chip", id);
+    chip.type = "button";
+    chip.addEventListener("click", function () { hzSheetOpen([kit.sheet, id], true); });
+    return chip;
+  }
+  function hzStars(count, cls) {
+    var row = hzEl("p", cls);
+    for (var pos = 0; pos < 3; pos++) row.appendChild(hzEl("span", pos < count ? "is-on" : "", "★"));
+    return row;
+  }
+  function hzLabDoneCard() {
+    var board = hzLab, card = hzEl("div", "hz-done"), list = hzEl("div", "hz-collection"), acts = hzEl("div", "hz-done-acts");
+    card.appendChild(hzStars(board.stars, "hz-stars"));
+    card.appendChild(hzEl("p", "hz-done-title", hzT(board.perfect ? "hzLabPerfect" : "hzLabDone")));
+    card.appendChild(hzEl("p", "hz-done-sub", "+" + board.xp + " XP"));
+    board.targets.forEach(function (target) { list.appendChild(hzLabChip(target.item)); });
+    card.appendChild(list);
+    acts.appendChild(hzBtn("st-btn hz-go", hzT("hzLabNext") + " →", hzLabSkip));
+    acts.appendChild(hzBtn("td-act", "✍️ " + hzT("hzLabDrawAll"), function () {
+      hzDrawStart(hzLabDrawList(board.targets.map(function (target) { return target.item; })));
+    }));
+    card.appendChild(acts);
+    if (!board.cheered) { board.cheered = true; hzConfetti(card); }
+    return card;
+  }
+  function hzLabResult() {
+    var board = hzLab, last = board.last, card = hzEl("div", "hz-result" + (last.target ? "" : " is-bonus")), acts = hzEl("div", "hz-result-acts");
+    var main = hzBtn("hz-result-main", "", function () { hzSheetOpen([hzLabKit().sheet, last.id], true); }), info = hzEl("span", "hz-result-info");
+    var label = last.target ? "✓ " + hzT("hzFound") : "✨ " + hzT(last.isNew ? "hzBonusFound" : "hzFoundAgain");
+    main.appendChild(hzHan("span", "hz-result-w", last.id));
+    info.appendChild(hzEl("span", "hz-result-tag", label + " · +" + last.xp + " XP"));
+    info.appendChild(hzEl("span", "hz-result-py hz-py", last.item.py));
+    info.appendChild(hzEl("span", "hz-result-tr", hzMeaning(last.item)));
+    info.appendChild(hzHan("span", "hz-result-how", hzLabRecipe(last.item)));
+    main.appendChild(info);
+    card.appendChild(main);
+    acts.appendChild(hzSayBtn(last.id));
+    acts.appendChild(hzBtn("td-act", "✍️ " + hzT("hzDrawIt"), function () { hzDrawStart(hzLabDrawList([last.item])); }));
+    card.appendChild(acts);
+    return card;
+  }
+  function hzLabBenchBit(piece, index) {
+    var bit = hzLabPiece(piece, "hz-piece hz-bit");
+    if (hzLab.flash) return bit;
+    bit.setAttribute("aria-label", piece + ": " + hzT("hzLabTakeOut"));
+    bit.addEventListener("click", function () { if (!hzDragJustEnded()) hzLabRemove(index); });
+    hzDragBind(bit, {
+      sortable: true, index: index, zone: hzLabZone, area: hzLabArea, items: ".hz-bit", tail: hzLabTail,
+      onDrop: function (to) { hzLabDrop("bench", index, to); }, onCancel: hzRenderLab
+    });
+    return bit;
+  }
+  function hzLabForge() {
+    var board = hzLab, bits = board.flash ? board.flash.bits : board.bench, showResult = !bits.length && !!board.last;
+    var forge = hzEl("div", "hz-forge" + (board.flash ? " is-" + board.flash.kind : "") + (board.shake ? " is-shake" : "") + (board.kind ? " is-" + board.kind : ""));
+    var bench = hzEl("div", "hz-bench");
+    bits.forEach(function (piece, index) { bench.appendChild(hzLabBenchBit(piece, index)); });
+    if (!board.flash && !showResult && bits.length < HZ_BENCH_MAX) {
+      bench.appendChild(hzEl("span", "hz-slot is-empty", bits.length ? "+" : ""));
+      if (!bits.length) bench.appendChild(hzEl("span", "hz-slot is-empty"));
+    }
+    if (showResult) forge.appendChild(hzLabResult());
+    forge.appendChild(bench);
+    if (!bits.length && !showResult) forge.appendChild(hzEl("p", "hz-forge-tip", hzT("hzLabDrop")));
+    return forge;
+  }
+  function hzLabTray() {
+    var board = hzLab, tray = hzEl("div", "hz-tray hz-tray-lab");
+    board.tray.forEach(function (piece) {
+      var cls = "hz-piece" + (piece === board.glow ? " is-hint" : "") + (board.bench.indexOf(piece) >= 0 ? " is-used" : "");
+      var node = hzLabPiece(piece, cls);
+      node.addEventListener("click", function () { if (!hzDragJustEnded()) hzLabAdd(piece, node); });
+      hzDragBind(node, {
+        zone: hzLabZone, area: hzLabArea, items: ".hz-bit", tail: hzLabTail,
+        full: function () { return hzLab.bench.length >= HZ_BENCH_MAX; },
+        onDrop: function (to) { hzLabDrop("tray", piece, to); }, onCancel: hzRenderLab
+      });
+      tray.appendChild(node);
     });
     return tray;
   }
+  function hzLabTools() {
+    var board = hzLab, tools = hzEl("div", "hz-tools");
+    tools.appendChild(hzBtn("td-act", "🔀 " + hzT("hzShuffle"), function () { board.tray = hzShuffle(board.tray); hzRenderLab(); }));
+    if (!board.done) {
+      var hint = hzBtn("td-act", "💡 " + hzT("hzHint"), function () { hzLabHint(null); });
+      hint.disabled = !hzLabHintable().length;
+      tools.appendChild(hint);
+    }
+    if (board.bench.length) tools.appendChild(hzBtn("td-act", "✕ " + hzT("hzClear"), hzLabClear));
+    tools.appendChild(hzBtn("td-act", "⏭ " + hzT(board.done ? "hzLabNext" : "hzLabSkip"), hzLabSkip));
+    return tools;
+  }
+  // Bonus answers left on the tray, shown once the clues are done: level ones first.
+  function hzLabMissed() {
+    var board = hzLab, kit = hzLabKit(), box = hzEl("div", "hz-missed");
+    var left = board.pool.filter(function (item) { return board.bonus.indexOf(item) < 0; });
+    left.sort(function (a, b) { return (!!a.bonus - !!b.bonus) || a.lv - b.lv; });
+    if (board.mode === "c") { box.appendChild(hzGrid(left, HZ_BONUS_SHOWN)); return box; }
+    left.slice(0, HZ_BONUS_SHOWN).forEach(function (word) { box.appendChild(hzWordRow(word)); });
+    if (left.length > HZ_BONUS_SHOWN) box.appendChild(hzEl("p", "hz-count", "+" + (left.length - HZ_BONUS_SHOWN)));
+    return box;
+  }
+  function hzLabBonus() {
+    var board = hzLab, box = hzEl("div", "hz-block"), list = hzEl("div", "hz-collection"), left = board.pool.length - board.bonus.length;
+    if (!board.pool.length) return box;
+    box.appendChild(hzEl("h3", "hz-h", "✨ " + hzT("hzBonus") + " · " + board.bonus.length + "/" + board.pool.length));
+    if (!board.bonus.length && !board.done) box.appendChild(hzEl("p", "hz-hint", hzT(board.mode === "c" ? "hzBonusTipChar" : "hzBonusTip")));
+    board.bonus.forEach(function (item) { list.appendChild(hzLabChip(item)); });
+    box.appendChild(list);
+    if (!board.done || left <= 0) return box;
+    if (board.reveal) box.appendChild(hzLabMissed());
+    else box.appendChild(hzBtn("td-act hz-reveal", hzT("hzBonusReveal", left), function () { board.reveal = true; hzRenderLab(); }));
+    return box;
+  }
   function hzLabCollection() {
-    var keys = Object.keys(hzState.words).reverse(), box = hzEl("div", "hz-block");
+    var isChar = hzLab.mode === "c", kit = hzLabKit(), keys = Object.keys(isChar ? hzState.forged : hzState.words).reverse();
+    var box = hzEl("div", "hz-block"), list = hzEl("div", "hz-collection"), level = hzLevel();
+    var all = kit.pool(level).filter(function (item) { return item.lv === level; });
+    var owned = all.filter(function (item) { return kit.owned(kit.id(item)); }).length;
+    box.appendChild(hzEl("h3", "hz-h", hzT(isChar ? "hzForgedList" : "hzCollection") + " · " + keys.length));
+    box.appendChild(hzMeter(hzLevelName(level), owned, all.length));
     if (!keys.length) return box;
-    box.appendChild(hzEl("h3", "hz-h", hzT("hzCollection") + " · " + keys.length));
-    var list = hzEl("div", "hz-collection");
-    keys.slice(0, HZ_COLLECTION_SHOWN).forEach(function (key) {
+    list.className += " hz-collection-gap";
+    keys.slice(0, hzLabShown).forEach(function (key) {
       var chip = hzHan("button", "hz-chip", key);
       chip.type = "button";
-      chip.addEventListener("click", function () { hzSheetOpen(["w", key], true); });
+      chip.addEventListener("click", function () { hzSheetOpen([kit.sheet, key], true); });
       list.appendChild(chip);
     });
     box.appendChild(list);
+    if (keys.length > hzLabShown) box.appendChild(hzBtn("td-act hz-reveal", hzT("hzMore"), function () { hzLabShown += HZ_COLLECTION_PAGE; hzRenderLab(); }));
     return box;
-  }
-  function hzLabTools() {
-    var tools = hzEl("div", "hz-tools");
-    tools.appendChild(hzBtn("td-act", "🔀 " + hzT("hzShuffle"), function () { hzLabDeal(); hzRenderLab(); }));
-    if (hzLab.seq.length) {
-      tools.appendChild(hzBtn("td-act", "💡 " + hzT("hzHint"), hzLabHint));
-      tools.appendChild(hzBtn("td-act", "✕ " + hzT("hzClear"), hzLabClear));
-    }
-    return tools;
   }
   function hzRenderLab() {
     var pane = hzPane("lab");
-    if (!hzLab.tray.length) hzLabDeal();
-    pane.innerHTML = "";
-    pane.appendChild(hzEl("p", "bc-intro", hzT("hzLabIntro")));
-    pane.appendChild(hzLevelChips(hzLevel(), HZ_LEVELS.slice(0, 7), function (level) {
-      hzState.level = level; hzSave(); hzLab.seq = []; hzLab.found = null; hzLab.msg = ""; hzLabDeal(); hzRenderLab();
-    }));
-    pane.appendChild(hzLabBench());
-    pane.appendChild(hzEl("p", "hz-status", hzLabStatus()));
-    if (hzLab.found) pane.appendChild(hzLabResult());
-    var message = hzEl("p", "hz-msg is-" + hzLab.msgKind, hzLab.msg);
+    if (!hzLab || hzLab.mode !== hzLabMode() || hzLab.level !== hzLevel()) {
+      clearTimeout(hzLabTimer);
+      hzLab = hzLabNew(hzLabSeed);
+      hzLabSeed = "";
+    }
+    var board = hzLab, message = hzEl("p", "hz-msg" + (board.kind ? " is-" + board.kind : ""), board.msg);
     message.setAttribute("role", "status");
+    pane.innerHTML = "";
+    pane.appendChild(hzLabBar());
+    if (!hzState.boards) pane.appendChild(hzEl("p", "bc-intro hz-lab-intro", hzT(board.mode === "c" ? "hzLabIntroChar" : "hzLabIntro")));
+    if (board.replay && !board.done) pane.appendChild(hzEl("p", "hz-hint", hzT("hzLevelDone")));
+    pane.appendChild(hzLabStatus());
+    pane.appendChild(board.done ? hzLabDoneCard() : hzLabClues());
+    pane.appendChild(hzLabForge());
     pane.appendChild(message);
-    pane.appendChild(hzLabTrayNode());
+    pane.appendChild(hzLabTray());
     pane.appendChild(hzLabTools());
+    pane.appendChild(hzLabBonus());
     pane.appendChild(hzLabCollection());
   }
   hzRenderers.lab = hzRenderLab;
+
+  // ---------- Hanzi tab: drawing from memory ----------
+  var HZ_ART_KEY = "boutrip-hanzi-art", HZ_DRAW_PREFIX = "d:", HZ_DRAW_ROUND = 6, HZ_DRAW_SIZE = 280, HZ_DRAW_MIN = 200;
+  var HZ_ART_STEP = 34, HZ_ART_PAGE = 48, HZ_ART_MAX = 1500, HZ_DRAW_SLIPS = 2, HZ_DRAW_NEXT_MS = 700, HZ_DRAW_LENIENCY = 1.2;
+  var HZ_XP_TRACE = 1, HZ_XP_DRAW = [0, 3, 5, 8];
+  var hzArt = load(HZ_ART_KEY), hzDraw = null, hzArtShown = HZ_ART_PAGE;
+
+  function hzDrawKey(ch) { return HZ_DRAW_PREFIX + ch; }
+  function hzDrawn(ch) { return hzBox(hzDrawKey(ch)) >= 0; }
+
+  // ---------- the player's own strokes ----------
+  // Hanzi Writer hands the stroke in its 1024-unit character box, y pointing up.
+  function hzArtPack(points) {
+    var kept = [], last = null;
+    points.forEach(function (point, pos) {
+      var far = !last || Math.abs(point.x - last.x) + Math.abs(point.y - last.y) >= HZ_ART_STEP;
+      if (!far && pos < points.length - 1) return;
+      kept.push(Math.round(point.x) + "," + Math.round(point.y));
+      last = point;
+    });
+    if (kept.length === 1) kept.push(kept[0]);
+    return kept.join(" ");
+  }
+  function hzArtSave(ch, stars, strokes) {
+    delete hzArt[ch];
+    hzArt[ch] = [stars, hzToday(), strokes];
+    var keys = Object.keys(hzArt);
+    keys.slice(0, Math.max(0, keys.length - HZ_ART_MAX)).forEach(function (key) { delete hzArt[key]; });
+    save(HZ_ART_KEY, hzArt);
+  }
+  function hzArtSvg(strokes, cls) {
+    var space = "http://www.w3.org/2000/svg", svg = document.createElementNS(space, "svg"), group = document.createElementNS(space, "g");
+    svg.setAttribute("viewBox", "0 0 1024 1024");
+    svg.setAttribute("class", cls);
+    svg.setAttribute("aria-hidden", "true");
+    group.setAttribute("transform", "translate(0, 900) scale(1, -1)");
+    strokes.forEach(function (stroke) {
+      var line = document.createElementNS(space, "polyline");
+      line.setAttribute("points", stroke);
+      group.appendChild(line);
+    });
+    svg.appendChild(group);
+    return svg;
+  }
+  function hzArtTile(ch) {
+    var art = hzArt[ch], tile = hzBtn("hz-art-tile", "", function () { hzSheetOpen(["c", ch], true); }), cap = hzEl("span", "hz-art-cap");
+    tile.appendChild(hzArtSvg(art[2], "hz-art"));
+    cap.appendChild(hzHan("b", "", ch));
+    cap.appendChild(hzEl("span", "hz-art-stars", "★★★".slice(0, art[0])));
+    tile.appendChild(cap);
+    return tile;
+  }
+  function hzArtGrid(chars) {
+    var grid = hzEl("div", "hz-art-grid");
+    chars.forEach(function (ch) { if (hzArt[ch]) grid.appendChild(hzArtTile(ch)); });
+    return grid;
+  }
+
+  // ---------- choosing what to draw ----------
+  function hzDrawDue() {
+    return hzDueKeys().filter(function (key) { return key.indexOf(HZ_DRAW_PREFIX) === 0; })
+      .map(function (key) { return hzDb.byChar[key.slice(HZ_DRAW_PREFIX.length)]; }).filter(Boolean);
+  }
+  // Characters already met in the lab or in the quiz, newest first, never drawn.
+  function hzDrawMet() {
+    var seen = {}, out = [];
+    function take(ch) {
+      var entry = hzDb.byChar[ch];
+      if (seen[ch] || !entry || entry.lv < 1 || hzDrawn(ch)) return;
+      seen[ch] = true;
+      out.push(entry);
+    }
+    Object.keys(hzState.forged).reverse().forEach(take);
+    Object.keys(hzState.words).reverse().forEach(function (word) { Array.from(word).forEach(take); });
+    Object.keys(hzState.srs).forEach(take);
+    return out;
+  }
+  function hzDrawPick() {
+    var picked = hzShuffle(hzDrawDue()).slice(0, HZ_DRAW_ROUND), level = hzDb.chars.filter(function (entry) { return entry.lv === hzLevel(); });
+    var fresh = level.filter(function (entry) { return !hzDrawn(entry.ch); });
+    hzDrawMet().concat(fresh, hzShuffle(level)).forEach(function (entry) {
+      if (picked.length < HZ_DRAW_ROUND && picked.indexOf(entry) < 0) picked.push(entry);
+    });
+    return picked;
+  }
+
+  // ---------- a session ----------
+  function hzDrawStart(list) {
+    if (!list || !list.length) return;
+    if (hzSheet().open) hzSheet().close();
+    hzDraw = { list: list, pos: 0, done: [], xp0: hzState.xp || 0 };
+    hzGo("draw");
+    hzDrawBegin();
+    hzFocus();
+  }
+  function hzDrawExit() {
+    hzDraw = null;
+    hzRenderDraw();
+  }
+  // A character never drawn before is traced first, then drawn from memory.
+  function hzDrawBegin() {
+    var draw = hzDraw;
+    if (draw.pos >= draw.list.length) { hzDrawEnd(); return; }
+    draw.entry = draw.list[draw.pos];
+    draw.phase = hzDrawn(draw.entry.ch) ? "memory" : "trace";
+    hzDrawCard();
+  }
+  function hzDrawNext() {
+    hzDraw.pos++;
+    hzDrawBegin();
+  }
+  function hzDrawActs() {
+    var row = hzEl("div", "hz-tools hz-draw-acts");
+    row.appendChild(hzBtn("td-act", "👁 " + hzT("hzDrawWatch"), hzDrawPeek));
+    row.appendChild(hzBtn("td-act", "↺ " + hzT("hzDrawRedo"), hzDrawCard));
+    row.appendChild(hzBtn("td-act", hzT("hzDrawSkip") + " →", hzDrawNext));
+    return row;
+  }
+  function hzDrawCard() {
+    var draw = hzDraw, entry = draw.entry, pane = hzPane("draw"), head = hzEl("div", "hz-game-head"), card = hzEl("div", "hz-q-card hz-draw-card"), sub = hzEl("div", "hz-draw-sub");
+    draw.writer = null;
+    draw.result = null;
+    draw.peeked = false;
+    pane.innerHTML = "";
+    head.appendChild(hzBtn("td-act", "← " + hzT("hzExit"), hzDrawExit));
+    head.appendChild(hzEl("span", "hz-game-pos", (draw.pos + 1) + " / " + draw.list.length));
+    pane.appendChild(head);
+    pane.appendChild(hzProgress(draw.pos, draw.list.length, "hz-prog"));
+    card.appendChild(hzEl("p", "hz-q-tag", hzT(draw.phase === "trace" ? "hzDrawTrace" : "hzDrawMemory")));
+    card.appendChild(hzEl("p", "hz-q-tr", hzMeaning(entry)));
+    sub.appendChild(hzPeek("span", "hz-q-py", entry.py));
+    sub.appendChild(hzSayBtn(entry.ch));
+    card.appendChild(sub);
+    pane.appendChild(card);
+    var stage = hzHan("div", "hz-stage hz-draw-stage"), foot = hzEl("div", "hz-draw-foot");
+    pane.appendChild(stage);
+    pane.appendChild(hzEl("p", "hz-stroke-note hz-draw-note"));
+    foot.appendChild(hzDrawActs());
+    pane.appendChild(foot);
+    hzDrawMount(stage);
+  }
+  function hzDrawNote(text) {
+    var note = hzPane("draw").querySelector(".hz-draw-note");
+    if (note) note.textContent = text;
+  }
+  function hzDrawFail(stage, ch) {
+    stage.textContent = ch;
+    hzDrawNote(hzT("hzStrokeError"));
+  }
+  function hzDrawMount(stage) {
+    var draw = hzDraw, entry = draw.entry, phase = draw.phase, css = getComputedStyle(document.documentElement);
+    var size = Math.max(HZ_DRAW_MIN, Math.min(HZ_DRAW_SIZE, stage.clientWidth || HZ_DRAW_SIZE));
+    hzWriterLoad().then(function (Writer) {
+      if (hzDraw !== draw || draw.entry !== entry || draw.phase !== phase || !stage.parentNode) return;
+      stage.innerHTML = "";
+      draw.writer = Writer.create(stage, entry.ch, {
+        width: size, height: size, padding: 18, showCharacter: false, showOutline: phase === "trace",
+        strokeColor: css.getPropertyValue("--text").trim(), outlineColor: css.getPropertyValue("--border-strong").trim(),
+        highlightColor: css.getPropertyValue("--accent").trim(), drawingColor: css.getPropertyValue("--accent").trim(),
+        drawingWidth: Math.round(size / 18), showHintAfterMisses: phase === "trace" ? 1 : HZ_DRAW_SLIPS, highlightOnComplete: true,
+        onLoadCharDataError: function () { hzDrawFail(stage, entry.ch); }
+      });
+      hzDrawQuiz(draw);
+    }).catch(function () { hzDrawFail(stage, entry.ch); });
+  }
+  function hzDrawQuiz(draw) {
+    draw.strokes = [];
+    hzDrawNote("");
+    draw.writer.quiz({
+      leniency: HZ_DRAW_LENIENCY,
+      onCorrectStroke: function (data) { draw.strokes.push(hzArtPack(data.drawnPath.points)); },
+      onMistake: function (data) { hzDrawNote(hzT("hzMistakes", data.totalMistakes)); hzBuzz(12); },
+      onComplete: function (summary) { if (hzDraw === draw) hzDrawDone(summary.totalMistakes); }
+    });
+  }
+  // Watching the strokes is allowed, but the drawing then counts as helped.
+  function hzDrawPeek() {
+    var draw = hzDraw;
+    if (!draw.writer || draw.result) return;
+    draw.peeked = true;
+    draw.writer.animateCharacter({
+      onComplete: function () {
+        setTimeout(function () {
+          if (hzDraw !== draw || draw.result || !draw.writer) return;
+          draw.writer.hideCharacter();
+          hzDrawQuiz(draw);
+        }, HZ_DRAW_NEXT_MS);
+      }
+    });
+  }
+  function hzDrawDone(mistakes) {
+    var draw = hzDraw, entry = draw.entry;
+    if (draw.phase === "trace") {
+      hzAddXp(HZ_XP_TRACE);
+      draw.phase = "memory";
+      setTimeout(function () { if (hzDraw === draw && draw.entry === entry) hzDrawCard(); }, HZ_DRAW_NEXT_MS);
+      return;
+    }
+    var stars = draw.peeked || mistakes > HZ_DRAW_SLIPS ? 1 : mistakes ? 2 : 3;
+    hzSrs(hzDrawKey(entry.ch), stars > 1);
+    hzArtSave(entry.ch, stars, draw.strokes);
+    draw.result = { stars: stars };
+    if (draw.done.indexOf(entry.ch) < 0) draw.done.push(entry.ch);
+    hzAddXp(HZ_XP_DRAW[stars]);
+    sayLocal(entry.ch);
+    hzDrawResult();
+  }
+  function hzDrawResult() {
+    var draw = hzDraw, foot = hzPane("draw").querySelector(".hz-draw-foot"), box = hzEl("div", "hz-draw-result"), text = hzEl("div", "hz-draw-result-txt"), acts = hzEl("div", "hz-done-acts");
+    var stars = draw.result.stars, last = draw.pos >= draw.list.length - 1;
+    foot.innerHTML = "";
+    box.appendChild(hzArtSvg(draw.strokes, "hz-art hz-art-mine"));
+    text.appendChild(hzStars(stars, "hz-stars"));
+    text.appendChild(hzEl("p", "hz-draw-verdict", hzT(["", "hzDrawOk1", "hzDrawOk2", "hzDrawOk3"][stars])));
+    text.appendChild(hzEl("p", "hz-draw-saved", hzT("hzDrawSaved") + " · +" + HZ_XP_DRAW[stars] + " XP"));
+    box.appendChild(text);
+    foot.appendChild(box);
+    acts.appendChild(hzBtn("st-btn hz-go", hzT(last ? "hzDrawFinish" : "hzNext") + " →", hzDrawNext));
+    acts.appendChild(hzBtn("td-act", "↺ " + hzT("hzDrawRedo"), hzDrawCard));
+    foot.appendChild(acts);
+    if (stars === 3) hzConfetti(box);
+    if (foot.getBoundingClientRect().bottom > window.innerHeight) foot.scrollIntoView({ block: "end", behavior: "smooth" });
+  }
+  function hzDrawEnd() {
+    var draw = hzDraw, pane = hzPane("draw"), card = hzEl("div", "hz-end");
+    hzDraw = null;
+    pane.innerHTML = "";
+    card.appendChild(hzEl("p", "hz-end-score", hzT("hzDrawRound", draw.done.length)));
+    card.appendChild(hzEl("p", "hz-end-sub", "+" + ((hzState.xp || 0) - draw.xp0) + " XP"));
+    pane.appendChild(card);
+    pane.appendChild(hzArtGrid(draw.done));
+    pane.appendChild(hzBtn("st-btn hz-go", "✍️ " + hzT("hzDrawAgain"), function () { hzDrawStart(hzDrawPick()); }));
+    pane.appendChild(hzBtn("td-act hz-end-menu", hzT("hzDrawGallery"), hzRenderDraw));
+    if (draw.done.length) hzConfetti(card);
+  }
+
+  // ---------- the pane at rest: start button and gallery ----------
+  function hzDrawHero() {
+    var hero = hzEl("div", "hz-draw-hero"), text = hzEl("div", "hz-draw-hero-txt");
+    hero.appendChild(hzHan("span", "hz-draw-hero-ch", "永"));
+    text.appendChild(hzEl("b", "", hzT("hzDrawTitle")));
+    text.appendChild(hzEl("span", "", hzT("hzDrawIntro")));
+    hero.appendChild(text);
+    return hero;
+  }
+  function hzDrawGalleryBlock() {
+    var keys = Object.keys(hzArt).reverse(), block = hzEl("div", "hz-block");
+    block.appendChild(hzEl("h3", "hz-h", hzT("hzDrawMine") + " · " + keys.length));
+    if (!keys.length) { block.appendChild(hzEl("p", "hz-empty", hzT("hzDrawEmpty"))); return block; }
+    block.appendChild(hzArtGrid(keys.slice(0, hzArtShown)));
+    if (keys.length > hzArtShown) block.appendChild(hzBtn("st-btn hz-more", hzT("hzMore"), function () { hzArtShown += HZ_ART_PAGE; hzRenderDraw(); }));
+    return block;
+  }
+  function hzRenderDraw() {
+    var pane = hzPane("draw"), due = hzDrawDue().length, label = "✍️ " + hzT("hzDrawStart") + (due ? " · " + hzT("hzReviewDue", due) : "");
+    pane.innerHTML = "";
+    pane.appendChild(hzDrawHero());
+    pane.appendChild(hzLevelChips(hzLevel(), HZ_STUDY_LEVELS, function (level) { hzState.level = level; hzSave(); hzRenderDraw(); }));
+    pane.appendChild(hzBtn("st-btn hz-go hz-cta", label, function () { hzDrawStart(hzDrawPick()); }));
+    pane.appendChild(hzDrawGalleryBlock());
+  }
+  hzRenderers.draw = function () { if (!hzDraw) hzRenderDraw(); };
 
   // ---------- Hanzi tab: quiz ----------
   var HZ_ROUND = 10, HZ_NEW_PER_ROUND = 4, HZ_CHOICES = 4, HZ_AUTO_NEXT_MS = 800;
   var hzGame = null;
 
   function hzLevelChars() { return hzDb.chars.filter(function (entry) { return entry.lv === hzLevel(); }); }
+  function hzGameBegin(game) {
+    game.xp0 = hzState.xp || 0;
+    hzGame = game;
+    hzFocus();
+  }
+  function hzGameExit() {
+    hzGame = null;
+    hzRenderHome();
+  }
   function hzPickRound() {
     var pool = hzLevelChars(), due = [], fresh = [], seen = [];
     pool.forEach(function (entry) {
@@ -3483,28 +4782,22 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     return kind === "pinyin" ? entry.py : entry.ch;
   }
   function hzGameShell(title) {
-    var pane = hzPane("play"), head = hzEl("div", "hz-game-head");
+    var pane = hzPane("home"), head = hzEl("div", "hz-game-head");
     pane.innerHTML = "";
-    head.appendChild(hzBtn("td-act", "← " + hzT("hzExit"), hzRenderPlay));
+    head.appendChild(hzBtn("td-act", "← " + hzT("hzExit"), hzGameExit));
     head.appendChild(hzEl("span", "hz-game-pos", title));
     pane.appendChild(head);
     return pane;
   }
-  function hzProgress(pane, done, total) {
-    var bar = hzEl("div", "st-prog hz-prog"), fill = hzEl("i");
-    fill.style.width = (done * 100 / total) + "%";
-    bar.appendChild(fill);
-    pane.appendChild(bar);
-  }
   function hzQuizStart(list) {
     if (!list.length) return;
-    hzGame = { list: list, pos: 0, right: 0, missed: [], streak: 0 };
+    hzGameBegin({ list: list, pos: 0, right: 0, missed: [], streak: 0 });
     hzQuizStep();
   }
   function hzQuizHeader() {
     var flame = hzGame.streak > 1 ? "   🔥 " + hzGame.streak : "";
     var pane = hzGameShell((hzGame.pos + 1) + " / " + hzGame.list.length + flame);
-    hzProgress(pane, hzGame.pos, hzGame.list.length);
+    pane.appendChild(hzProgress(hzGame.pos, hzGame.list.length, "hz-prog"));
     return pane;
   }
   function hzQuizStep() {
@@ -3513,7 +4806,7 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     if (hzBox(entry.ch) < 0) hzQuizTeach(entry); else hzQuizAsk(entry);
   }
   function hzCardBits(card, entry) {
-    card.appendChild(hzEl("p", "hz-q-py", entry.py));
+    card.appendChild(hzPeek("p", "hz-q-py", entry.py));
     card.appendChild(hzEl("p", "hz-q-tr", hzMeaning(entry)));
     if (entry.hint) card.appendChild(hzEl("p", "hz-hint", entry.hint));
   }
@@ -3583,34 +4876,20 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
   // ---------- Hanzi tab: games ----------
   var HZ_PAIRS = 6, HZ_BUILD_ROUND = 8, HZ_BUILD_TILES = 8;
 
-  function hzGameCard(icon, title, desc, onClick, disabled) {
-    var card = hzBtn("hz-game-card", "", onClick);
-    card.disabled = !!disabled;
-    card.appendChild(hzEl("span", "hz-game-ico", icon));
-    var text = hzEl("span", "hz-game-txt");
-    text.appendChild(hzEl("b", "", title));
-    text.appendChild(hzEl("span", "", desc));
-    card.appendChild(text);
-    return card;
+  // Random characters from the level's words, to fill a tray with believable distractors.
+  function hzRandomPieces(count, excluded) {
+    var level = hzLevel(), pool = [];
+    hzShuffle(hzDb.words.filter(function (word) { return word.lv <= level; })).slice(0, count * 2).forEach(function (word) { pool = pool.concat(word.chars); });
+    return hzUnique(pool).filter(function (ch) { return excluded.indexOf(ch) < 0; }).slice(0, count);
   }
-  function hzRenderPlay() {
-    var pane = hzPane("play"), due = hzDueChars(), best = hzState.best["l" + hzLevel()];
-    hzGame = null;
-    pane.innerHTML = "";
-    pane.appendChild(hzGameCard("🔁", hzT("hzReview"), due.length ? hzT("hzReviewDue", due.length) : hzT("hzReviewNone"), function () { hzQuizStart(hzShuffle(due).slice(0, HZ_ROUND * 2)); }, !due.length));
-    pane.appendChild(hzLevelChips(hzLevel(), HZ_LEVELS.slice(0, 7), function (level) { hzState.level = level; hzSave(); hzLab.tray = []; hzRenderPlay(); }));
-    pane.appendChild(hzGameCard("❓", hzT("hzQuiz"), hzT("hzQuizDesc"), function () { hzQuizStart(hzPickRound()); }));
-    pane.appendChild(hzGameCard("🧩", hzT("hzPairs"), hzT("hzPairsDesc") + (best ? " · " + hzT("hzBest", best) : ""), hzPairsStart));
-    pane.appendChild(hzGameCard("🏗️", hzT("hzBuild"), hzT("hzBuildDesc"), hzBuildStart));
-  }
-  hzRenderers.play = function () { if (!hzGame) hzRenderPlay(); };
 
   function hzGameEnd(result, replay) {
-    var pane = hzGameShell(""), card = hzEl("div", "hz-end");
+    var pane = hzGameShell(""), card = hzEl("div", "hz-end"), earned = (hzState.xp || 0) - hzGame.xp0;
     hzGame = { over: true };
     card.appendChild(hzEl("p", "hz-end-score", result.time ? hzT("hzTime", result.time) : hzT("hzResult", result.right)));
-    if (result.time) card.appendChild(hzEl("p", "hz-end-sub", hzT("hzMistakes", result.mistakes)));
+    card.appendChild(hzEl("p", "hz-end-sub", (result.time ? hzT("hzMistakes", result.mistakes) + " · " : "") + "+" + earned + " XP"));
     pane.appendChild(card);
+    if (earned > 0) hzConfetti(card);
     if (result.missed && result.missed.length) {
       var block = hzEl("div", "hz-block");
       block.appendChild(hzEl("h3", "hz-h", hzT("hzToReview")));
@@ -3618,8 +4897,7 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
       pane.appendChild(block);
     }
     pane.appendChild(hzBtn("st-btn hz-go", hzT("hzPlayAgain"), replay));
-    pane.appendChild(hzBtn("td-act hz-end-menu", hzT("hzMenu"), hzRenderPlay));
-    hzStats();
+    pane.appendChild(hzBtn("td-act hz-end-menu", hzT("hzMenu"), hzGameExit));
   }
 
   // ---------- pairs ----------
@@ -3635,7 +4913,7 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
   }
   function hzPairsStart() {
     var entries = hzPairsPick();
-    hzGame = { entries: entries, left: entries.length, mistakes: 0, missed: [], started: Date.now(), sel: null };
+    hzGameBegin({ entries: entries, left: entries.length, mistakes: 0, missed: [], started: Date.now(), sel: null });
     var pane = hzGameShell(""), board = hzEl("div", "hz-pairs"), left = hzEl("div", "hz-pair-col"), right = hzEl("div", "hz-pair-col");
     hzShuffle(entries).forEach(function (entry) { left.appendChild(hzPairBtn(entry, true)); });
     hzShuffle(entries).forEach(function (entry) { right.appendChild(hzPairBtn(entry, false)); });
@@ -3688,7 +4966,7 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
   }
   function hzBuildStart() {
     var list = hzBuildPick();
-    hzGame = { list: list, pos: 0, right: 0, missed: [], picked: [], tiles: [], slip: false };
+    hzGameBegin({ list: list, pos: 0, right: 0, missed: [], picked: [], tiles: [], slip: false });
     hzBuildNext();
   }
   function hzBuildNext() {
@@ -3716,7 +4994,7 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
   }
   function hzBuildDraw() {
     var word = hzGame.list[hzGame.pos], pane = hzGameShell((hzGame.pos + 1) + " / " + hzGame.list.length), card = hzEl("div", "hz-q-card"), tray = hzEl("div", "hz-tray");
-    hzProgress(pane, hzGame.pos, hzGame.list.length);
+    pane.appendChild(hzProgress(hzGame.pos, hzGame.list.length, "hz-prog"));
     card.appendChild(hzEl("p", "hz-q-tag", hzT("hzBuildAsk")));
     card.appendChild(hzEl("p", "hz-q-tr", hzMeaning(word)));
     if (hzGame.slip) card.appendChild(hzEl("p", "hz-q-py", word.py));
@@ -3750,9 +5028,9 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     hzSave();
     sayLocal(word.w);
     hzBuildDraw();
-    var pane = hzPane("play"), done = hzEl("div", "hz-q-reveal is-right");
+    var pane = hzPane("home"), done = hzEl("div", "hz-q-reveal is-right");
     done.appendChild(hzHan("p", "hz-q-han-sm", word.w));
-    done.appendChild(hzEl("p", "hz-q-py", word.py));
+    done.appendChild(hzPeek("p", "hz-q-py", word.py));
     pane.appendChild(done);
     q(".hz-piece, .hz-slot", pane).forEach(function (btn) { btn.disabled = true; });
     pane.appendChild(hzBtn("st-btn hz-go", hzT("hzNext"), function () { hzGame.pos++; hzBuildNext(); }));
@@ -3762,10 +5040,179 @@ var TRIP_I18N = {"today":{"en":"Today","pt":"Hoje"},"mapApp":"📱 app de mapa",
     hzGame.picked.forEach(function (item) { item.used = false; });
     hzGame.picked = [];
     hzBuildDraw();
-    var bench = hzPane("play").querySelector(".hz-bench");
+    var bench = hzPane("home").querySelector(".hz-bench");
     bench.classList.add("is-shake");
     setTimeout(function () { bench.classList.remove("is-shake"); }, 400);
   }
+
+  // ---------- Hanzi tab: today ----------
+  var HZ_WEEK = 7;
+  var HZ_MILESTONES = [
+    { id: "w", icon: "🧩", label: "hzAchWords", steps: [10, 50, 200, 1000, 5000], value: function (counts) { return counts.words; } },
+    { id: "f", icon: "🔨", label: "hzAchForged", steps: [10, 50, 200, 1000], value: function (counts) { return counts.forged; } },
+    { id: "d", icon: "✍️", label: "hzAchDrawn", steps: [10, 50, 200, 1000], value: function (counts) { return counts.drawn; } },
+    { id: "k", icon: "📘", label: "hzAchKnown", steps: [25, 100, 300, 1000], value: function (counts) { return counts.known; } },
+    { id: "s", icon: "🔥", label: "hzAchStreak", steps: [3, 7, 30, 100], value: function (counts) { return counts.streak; } },
+    { id: "b", icon: "🏆", label: "hzAchBoards", steps: [5, 25, 100, 500], value: function (counts) { return counts.boards; } }
+  ];
+
+  // ---------- milestones ----------
+  function hzMilestones() {
+    var counts = hzCounts();
+    return HZ_MILESTONES.map(function (group) {
+      var value = group.value(counts), reached = group.steps.filter(function (step) { return value >= step; });
+      var next = group.steps[reached.length] || group.steps[group.steps.length - 1];
+      return { group: group, value: value, reached: reached, next: next, done: reached.length === group.steps.length };
+    });
+  }
+  function hzAchEach(onNew) {
+    hzMilestones().forEach(function (item) {
+      item.reached.forEach(function (step) {
+        var key = item.group.id + step;
+        if (hzState.ach[key]) return;
+        hzState.ach[key] = 1;
+        onNew(item.group, step);
+      });
+    });
+  }
+  // Progress made before milestones existed is recorded without a fanfare.
+  function hzAchSync() {
+    hzAchEach(function () {});
+    hzSave();
+  }
+  function hzAchCheck() {
+    var fresh = 0;
+    hzAchEach(function (group, step) {
+      fresh++;
+      hzToast(group.icon, hzT("hzAchUnlocked") + " " + hzT(group.label, step));
+    });
+    if (fresh) hzSave();
+  }
+
+  // ---------- hero: rank, streak, week, daily goal ----------
+  function hzWeek() {
+    var row = hzEl("div", "hz-week"), today = hzToday();
+    for (var back = HZ_WEEK - 1; back >= 0; back--) {
+      var iso = hzAddDays(today, -back), date = new Date(iso + "T12:00:00"), cell = hzEl("span", "hz-week-day");
+      if (hzState.days[iso]) cell.className += " is-on";
+      if (!back) cell.className += " is-today";
+      cell.appendChild(hzEl("i", "", hzState.days[iso] ? "✓" : ""));
+      cell.appendChild(hzEl("span", "", date.toLocaleDateString(curLang(), { weekday: "narrow" })));
+      row.appendChild(cell);
+    }
+    return row;
+  }
+  function hzGoalRow() {
+    var row = hzEl("div", "hz-goal"), head = hzEl("div", "hz-goal-head"), earned = hzTodayXp(), goal = hzGoal();
+    head.appendChild(hzEl("span", "", (earned >= goal ? "🎯 " + hzT("hzGoalHit") : hzT("hzGoalToday")) + " · " + earned + "/" + goal + " XP"));
+    head.appendChild(hzBtn("hz-goal-edit", hzT("hzGoalChange"), function () {
+      hzState.goal = HZ_GOALS[(HZ_GOALS.indexOf(goal) + 1) % HZ_GOALS.length];
+      hzSave();
+      hzHud();
+      hzRenderHome();
+    }));
+    row.appendChild(head);
+    row.appendChild(hzProgress(earned, goal, "hz-goal-bar"));
+    return row;
+  }
+  function hzHero() {
+    var hero = hzEl("div", "hz-hero"), top = hzEl("div", "hz-hero-top"), text = hzEl("div", "hz-hero-txt");
+    var xp = hzState.xp || 0, rank = hzRank(xp), floor = hzRankFloor(rank), next = hzRankFloor(rank + 1);
+    var ring = hzRing("hz-ring hz-hero-ring", (xp - floor) * 100 / (next - floor));
+    ring.appendChild(hzEl("b", "", String(rank)));
+    top.appendChild(ring);
+    text.appendChild(hzEl("b", "hz-hero-title", hzT("hzRankLong", rank)));
+    text.appendChild(hzEl("span", "hz-hero-sub", xp + " XP · " + hzT("hzRankLeft", next - xp)));
+    top.appendChild(text);
+    top.appendChild(hzEl("span", "hz-hero-streak" + (hzStreak() ? " is-on" : ""), "🔥 " + hzStreak()));
+    hero.appendChild(top);
+    hero.appendChild(hzWeek());
+    hero.appendChild(hzGoalRow());
+    return hero;
+  }
+
+  // ---------- what to do next ----------
+  function hzStartReview(due) { hzQuizStart(hzShuffle(due).slice(0, HZ_ROUND * 2)); }
+  function hzStartLesson() { hzQuizStart(hzPickRound()); }
+  function hzNextUp(due) {
+    var cta = hzBtn("hz-cta-card", "", function () { if (due.length) hzStartReview(due); else hzStartLesson(); }), text = hzEl("span", "hz-cta-txt");
+    cta.appendChild(hzEl("span", "hz-cta-ico", due.length ? "🔁" : "▶"));
+    text.appendChild(hzEl("b", "", due.length ? hzT("hzReview") : hzT("hzLesson") + " · " + hzLevelName(hzLevel())));
+    text.appendChild(hzEl("span", "", due.length ? hzT("hzReviewDue", due.length) : hzT("hzLessonDesc")));
+    cta.appendChild(text);
+    cta.appendChild(hzEl("span", "hz-cta-go", "→"));
+    return cta;
+  }
+  function hzActivity(icon, title, desc, onClick, disabled) {
+    var card = hzBtn("hz-act", "", onClick);
+    card.disabled = !!disabled;
+    card.appendChild(hzEl("span", "hz-act-ico", icon));
+    card.appendChild(hzEl("b", "", title));
+    card.appendChild(hzEl("span", "hz-act-desc", desc));
+    return card;
+  }
+  function hzActivities(due, counts) {
+    var grid = hzEl("div", "hz-acts"), best = hzState.best["l" + hzLevel()], drawDue = hzDrawDue().length;
+    var wordsDue = hzDueKeys().filter(function (key) { return !!hzDb.byWord[key]; }).length;
+    grid.appendChild(hzActivity("🧩", hzT("hzLab"), hzT("hzLabCard", counts.words + counts.forged), function () { hzGo("lab"); }));
+    grid.appendChild(hzActivity("✍️", hzT("hzDrawView"), drawDue ? hzT("hzReviewDue", drawDue) : hzT("hzDrawCard", counts.drawn), function () { hzGo("draw"); }));
+    grid.appendChild(hzActivity("📘", hzT("hzLesson"), hzT("hzQuizDesc"), hzStartLesson));
+    grid.appendChild(hzActivity("🔁", hzT("hzReview"), due.length ? hzT("hzReviewDue", due.length) : hzT("hzReviewNone"), function () { hzStartReview(due); }, !due.length));
+    grid.appendChild(hzActivity("⚡", hzT("hzPairs"), best ? hzT("hzBest", best) : hzT("hzPairsDesc"), hzPairsStart));
+    grid.appendChild(hzActivity("🏗️", hzT("hzBuild"), wordsDue ? hzT("hzReviewDue", wordsDue) : hzT("hzBuildDesc"), hzBuildStart));
+    return grid;
+  }
+
+  // ---------- progress in the level ----------
+  function hzMeter(label, done, total) {
+    var row = hzEl("div", "hz-meter"), head = hzEl("div", "hz-meter-head");
+    head.appendChild(hzEl("span", "", label));
+    head.appendChild(hzEl("b", "", done + " / " + total));
+    row.appendChild(head);
+    row.appendChild(hzProgress(done, total, ""));
+    return row;
+  }
+  function hzLevelBlock() {
+    var block = hzEl("div", "hz-block"), level = hzLevel(), card = hzEl("div", "hz-card");
+    var chars = hzDb.chars.filter(function (entry) { return entry.lv === level; }), words = hzDb.words.filter(function (word) { return word.lv === level; });
+    var met = chars.filter(function (entry) { return hzBox(entry.ch) >= 0; }).length, drawn = chars.filter(function (entry) { return hzDrawn(entry.ch); }).length;
+    var found = words.filter(function (word) { return !!hzState.words[word.w]; }).length;
+    block.appendChild(hzEl("h3", "hz-h", hzT("hzLevelTitle")));
+    block.appendChild(hzLevelChips(level, HZ_STUDY_LEVELS, function (picked) { hzState.level = picked; hzSave(); hzRenderHome(); }));
+    card.appendChild(hzMeter(hzT("hzMeterChars"), met, chars.length));
+    card.appendChild(hzMeter(hzT("hzMeterWords"), found, words.length));
+    card.appendChild(hzMeter(hzT("hzMeterDrawn"), drawn, chars.length));
+    block.appendChild(card);
+    return block;
+  }
+  function hzMilestoneBlock() {
+    var block = hzEl("div", "hz-block"), grid = hzEl("div", "hz-miles"), list = hzMilestones();
+    var total = list.reduce(function (sum, item) { return sum + item.reached.length; }, 0);
+    block.appendChild(hzEl("h3", "hz-h", hzT("hzAchTitle") + " · " + total));
+    list.forEach(function (item) {
+      var cell = hzEl("div", "hz-mile" + (item.done ? " is-done" : ""));
+      cell.appendChild(hzEl("span", "hz-mile-ico", item.group.icon));
+      cell.appendChild(hzEl("b", "", hzT(item.group.label, item.next)));
+      cell.appendChild(hzEl("span", "hz-mile-n", Math.min(item.value, item.next) + " / " + item.next));
+      cell.appendChild(hzProgress(item.value, item.next, ""));
+      grid.appendChild(cell);
+    });
+    block.appendChild(grid);
+    return block;
+  }
+  function hzRenderHome() {
+    var pane = hzPane("home"), due = hzDueChars(), counts = hzCounts();
+    hzGame = null;
+    pane.innerHTML = "";
+    pane.appendChild(hzHero());
+    pane.appendChild(hzNextUp(due));
+    pane.appendChild(hzActivities(due, counts));
+    pane.appendChild(hzLevelBlock());
+    pane.appendChild(hzMilestoneBlock());
+  }
+  hzRenderers.home = function () { if (!hzGame) hzRenderHome(); };
+
+  if (hzRoot && document.body.getAttribute("data-view") === "hanzi") hzOpen();
 
 })();
 

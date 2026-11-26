@@ -243,12 +243,30 @@ aparelho e um grupo "Para revisar" com os erros. Para a carta explicar cada cara
 As datas dos dias são **calculadas automaticamente** a partir de `startDate` somando as noites.
 
 ### Aba de hanzi (`hanzi: true`) — opcional
-Cria a aba 🀄 **Hanzi**: dicionário com 9.574 caracteres (pinyin, som, significado, decomposição, traços),
-laboratório de combinar caracteres em palavras do HSK e jogos com revisão espaçada. O progresso fica no aparelho.
-- A base não entra no HTML: `render` copia `lib/hanzi-data.json` para `hanzi.json`, ao lado da página.
-  Ao publicar, copie também esse arquivo para `docs/`.
-- HSK 1 a 3 têm português completo, em `lib/hanzi-pt.json`; o resto cai no inglês. Para ampliar, edite esse
-  arquivo e rode `node lib/hanzi-build.mjs <pasta>` (as fontes estão descritas no topo do script).
+Cria a aba 🀄 **Hanzi**, um app de estudo de caracteres com quatro telas. O progresso fica no aparelho.
+- **Hoje**: nível e XP, dias seguidos, meta diária, o próximo passo (revisão ou aula) e as conquistas.
+- **Combinar**: cada bandeja tem 10 peças e até 6 pistas. Arrasta-se (ou toca-se) as peças até a bancada;
+  dá para reordenar arrastando e tirar soltando fora. Dois jogos: **Palavras** (caracteres → palavra) e
+  **Caracteres** (componentes → caractere). O que a bandeja monta além das pistas vale como **bônus**.
+- **Desenhar**: caractere novo é traçado por cima uma vez, depois de memória. O traço da pessoa fica
+  guardado numa galeria.
+- **Dicionário**: 9.574 caracteres (pinyin, som, significado, decomposição, traços) e as palavras de cada um.
+
+O interruptor **pīnyīn**, no topo da aba, esconde o pinyin em todas as telas (o grande fica borrado: um toque espia).
+
+Os dados não entram no HTML: `render` copia dois arquivos para o lado da página. **Ao publicar, copie os dois para `docs/`.**
+- `hanzi.json` (de `lib/hanzi-data.json`): os caracteres e as 9.899 palavras do HSK.
+- `hanzi-extra.json` (de `lib/hanzi-extra.json`): 65 mil palavras bônus do CC-CEDICT, só com caracteres do HSK.
+  Carrega depois, em segundo plano. Para refazer: `node lib/hanzi-extra-build.mjs <cedict_ts.u8>`.
+- HSK 1 a 3 e os componentes mais comuns têm português, em `lib/hanzi-pt.json`; o resto cai no inglês.
+  Para ampliar, edite esse arquivo e rode `node lib/hanzi-build.mjs` (sem argumento: só reaplica o português).
+
+### Foco em estudo (`focus: "study"`) — opcional
+Para quando a viagem acabou (ou ainda está longe) e o uso do dia a dia é estudar. Exige `hanzi: true`.
+- A página **abre no Hanzi**, não no Hoje.
+- No celular a barra de baixo vira **Hanzi · Flashcards · Frases · Viagem**; "Viagem" abre o menu com as abas do roteiro.
+- No computador as abas de estudo vêm primeiro e as da viagem ficam recolhidas atrás do botão **✈️ Viagem**.
+- Para voltar ao modo viagem, tire a linha `"focus": "study"` e gere de novo. Nada do roteiro se perde.
 
 ## 3. Gere o HTML (e o KML)
 ```bash
